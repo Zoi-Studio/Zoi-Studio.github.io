@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="team">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZoiStudio — About Keshav Rungta</title>
-  <meta name="description" content="ZoiStudio is Keshav Rungta, a one-person studio building software that uses the camera and depth sensing to help people with everyday tasks.">
+  <title>ZoiStudio — Meet the Team</title>
+  <meta name="description" content="Meet the team behind ZoiStudio: founder Keshav Rungta and our past STEM Lab interns.">
+  <!-- Crossfade between pages. Inline: Chrome can skip the fade if this waits for the stylesheet. -->
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -12,53 +14,82 @@
   <header class="nav">
     <a class="logo" href="index.html">ZoiStudio</a>
     <nav aria-label="Main">
-      <a href="index.html#try">Try it</a>
       <a href="index.html#app">The app</a>
       <a href="index.html#faq">Questions</a>
-      <a href="team.html" aria-current="page">About</a>
+      <a href="team.html" aria-current="page">Team</a>
+      <a href="demo.html">See Demo</a>
       <a href="index.html#contact">Get in touch</a>
     </nav>
   </header>
 
   <main id="main">
-    <section class="hero hero--short">
-      <div class="hero-canvas-wrap" aria-hidden="true"><canvas></canvas></div>
-      <h1>It’s just me.</h1>
-      <p class="lede">I’m Keshav Rungta, an ML engineer. I spent years on how machines see 3D space, and I want that to be useful to someone who can’t.</p>
+    <section class="hero hero--team">
+      <h1>Meet the team</h1>
+      <p class="lede">The people behind ZoiStudio.</p>
     </section>
 
-    <section class="section">
-      <div class="split" style="align-items:start">
-        <h2>Where I’ve been</h2>
-        <ul class="facts">
-          <li>Apple, working on Apple Vision Pro</li>
-          <li>Qualcomm, intern in depth imaging</li>
-          <li>UC San Diego: MS in Intelligent Systems, Robotics and Controls; BS in Electrical Engineering</li>
-          <li>Co-author of Pointillism (ACM SenSys 2020), on 3D detection with multiple radars</li>
-        </ul>
+    <section class="section section--muted">
+      <p class="team-label team-label--solo">The Team</p>
+      <div class="team-card team-card--founder">
+        <p class="team-role">Founder</p>
+        <img class="team-avatar" src="Assets/Images/keshav-rungta.jpg" alt="Keshav Rungta" width="400" height="400">
+        <h2>Keshav Rungta</h2>
+        <p class="team-role">Ex Apple · MS &amp; BS, UC San Diego</p>
+        <p class="team-bio">Keshav is an ML engineer who spent 4 years building and shipping the first spatial computer, the Apple Vision Pro. His experience in 3D spatial computing and understanding of sensor fusion is at the core of ZoiStudio’s work: helping blind and low-vision people find, reach and read the things around them.</p>
       </div>
     </section>
 
-    <section class="section contact">
+    <section class="section">
       <div class="center">
-        <h2>Want the longer story?</h2>
-        <p>Ask me what works, what doesn’t yet, and where this is going.</p>
-        <p><a class="btn btn--cream" href="mailto:hello@zoistudio.tech?subject=Hello%20Keshav">Email me</a></p>
-        <p><a href="https://x.com/ItsKeshavRungta">@ItsKeshavRungta</a></p>
+        <p class="team-label">Past Interns</p>
+        <h2>STEM Lab</h2>
+      </div>
+      <ul class="team-grid">
+        <li class="team-card">
+          <div class="team-avatar" aria-hidden="true">AM</div>
+          <h3>Aryansh Moonka</h3>
+        </li>
+        <li class="team-card">
+          <div class="team-avatar" aria-hidden="true">TM</div>
+          <h3>Tiara Mongia</h3>
+        </li>
+        <li class="team-card">
+          <div class="team-avatar" aria-hidden="true">AG</div>
+          <h3>Advik Gupta</h3>
+        </li>
+        <li class="team-card">
+          <div class="team-avatar" aria-hidden="true">AJ</div>
+          <h3>Amani Jain</h3>
+        </li>
+        <li class="team-card">
+          <div class="team-avatar" aria-hidden="true">UM</div>
+          <h3>Uddhav Mehta</h3>
+        </li>
+        <li class="team-card">
+          <div class="team-avatar" aria-hidden="true">NG</div>
+          <h3>Nimai Goenka</h3>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section section--muted" id="join">
+      <div class="center">
+        <p class="team-label">Join the Team</p>
+        <h2>We’d love to hear from you</h2>
+        <p>Whether you’re a researcher, engineer, designer, or fellow builder — if you believe that the world should be made more accessible or simply try learning and building something new, there’s a place for you here.</p>
+        <p><a class="team-email" href="mailto:recruiting@zoistudio.tech">recruiting@zoistudio.tech</a></p>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <a class="brand" href="https://www.rungta.com">
-      <img src="Assets/Images/RUNGTA%20GROUP%20LOGO_cream_dark_green.webp" alt="">
+      <img src="Assets/Images/RUNGTA%20GROUP%20LOGO_cream_dark_gold.webp" alt="">
       <span>A Rungta Group Venture</span>
     </a>
     <p>© 2026 ZoiStudio. All rights reserved.</p>
   </footer>
 
-  <script>var canvasPalette = { muted: "#D4E4D2", light: "#A8C4A0", pale: "#7A9E76", dark: "#FDF9F3" };</script>
-  <script src="js/canvas.js"></script>
   <script src="js/liquid-glass.js"></script>
 </body>
 </html>

@@ -201,12 +201,46 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .paths strong { font: 400 1.7rem/1.2 var(--sans); }
 .email { margin-top: 2.5rem; text-align: center; }
 
-/* About */
-.hero--short { padding-bottom: 6rem; background: radial-gradient(120% 90% at 75% 30%, #35684A 0%, var(--deep) 55%, #132B1D 100%); color: var(--cream); }
-.hero--short .hero-canvas-wrap { opacity: 1; }
-.hero--short > :not(.hero-canvas-wrap) { position: relative; }
-.facts { list-style: none; border-top: 1px solid var(--line); }
-.facts li { padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
+/* Team */
+/* The page's own gold palette. The golds are too pale to read as text, so words use browns of the
+   same hue (--dark, --role) and the golds colour the surfaces. */
+.team {
+  --dark: #5E4312;
+  --deep: #4A340C;
+  --role: #85611C;
+  --gold: #C89A42;
+  --muted: #D4A870;
+  --light: #EDCAAA;
+  --pale: #FAEBD4;
+  --bg-muted: #FAF0E0;
+  --line: rgba(200, 154, 66, 0.35);
+  --shadow: 0 8px 32px rgba(200, 154, 66, 0.16);
+}
+.team.nav-on-light .nav { --accent: var(--role); }
+.team.nav-on-light .nav-pill { background: rgba(200, 154, 66, 0.2); }
+.hero--team { text-align: center; }
+.hero--team .lede { margin: 1.4rem auto 0; }
+/* The landing hero's text shadows, in this page's brown, on all the page's text. The falloff
+   shrinks with the type so small text stays crisp. */
+.team main { text-shadow: 0 1px 2px rgba(94, 67, 18, 0.2); }
+.team h1 { text-shadow: 0 1px 2px rgba(94, 67, 18, 0.4), 0 6px 14px rgba(94, 67, 18, 0.16), 0 18px 44px rgba(94, 67, 18, 0.2); }
+.team h2 { text-shadow: 0 1px 2px rgba(94, 67, 18, 0.36), 0 4px 10px rgba(94, 67, 18, 0.16), 0 12px 30px rgba(94, 67, 18, 0.2); }
+.team h3, .team .team-label { text-shadow: 0 1px 2px rgba(94, 67, 18, 0.3), 0 3px 8px rgba(94, 67, 18, 0.16); }
+.team-email { text-shadow: none; }
+.team-grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3.5rem; }
+.team-card { padding: 2.4rem 1.5rem; border: 1px solid var(--line); border-radius: 24px; background: var(--glass); box-shadow: var(--shadow); text-align: center; }
+.team-card h2 { font-size: 2.2rem; }
+.team-card h3 { font-size: 1.35rem; }
+.team-card--founder { max-width: 640px; margin: 0 auto; padding: 3rem 2.5rem 2.8rem; }
+.team-avatar { display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; margin: 0 auto 1.3rem; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--light)); box-shadow: 0 4px 20px rgba(200, 154, 66, 0.3); color: var(--deep); font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; }
+.team-card--founder .team-avatar { width: 160px; height: 160px; margin-top: 1.4rem; object-fit: cover; border: 1px solid var(--dark); }
+.team-role { color: var(--role); font-weight: 500; }
+.team-card h2 + .team-role { margin-top: 0.4rem; }
+.team-bio { margin-top: 1.4rem; }
+.team-label { margin-bottom: 0.8rem; color: var(--role); font-size: 0.82rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+.team-label--solo { margin-bottom: 2rem; text-align: center; }
+.team-email { display: inline-block; margin-top: 0.6rem; padding: 0.8rem 2.2rem; border-radius: 100px; background: var(--dark); color: var(--cream); font-size: 0.95rem; font-weight: 500; text-decoration: none; box-shadow: 0 2px 4px rgba(94, 67, 18, 0.2), 0 10px 24px -4px rgba(94, 67, 18, 0.35); transition: transform .35s, box-shadow .35s; }
+.team-email:hover { transform: translateY(-2px); box-shadow: 0 3px 6px rgba(94, 67, 18, 0.2), 0 16px 32px -4px rgba(94, 67, 18, 0.42); }
 
 /* Footer: the logo is cream artwork, so it needs the muted green behind it */
 .footer { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 3rem; background: var(--muted); color: var(--cream-deep); font-size: 0.72rem; opacity: 0.55; }
@@ -221,6 +255,9 @@ a { color: inherit; text-underline-offset: 0.2em; }
   .hero-inner { text-align: center; }
   .hero-body { margin-inline: auto; }
   .section { padding-block: 5rem; }
+  .team-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .team-grid .team-card { padding: 1.6rem 0.8rem; }
+  .team-card--founder { padding-inline: 1.5rem; }
   .section--first { padding-top: 10rem; }
   .nav { --tab: min(6rem, (100vw - 32px) / 5); }
   .nav .logo { width: 6.6rem; }
