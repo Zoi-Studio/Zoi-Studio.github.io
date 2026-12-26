@@ -25,7 +25,7 @@
     var canvas = canvasWrap.querySelector('canvas');
     if (canvas) {
       var ctx = canvas.getContext('2d');
-      var width, height;
+      var width, height, ratio;
       var points = [];
       var mouseX = 0, mouseY = 0;
 
@@ -50,6 +50,9 @@
       function resize() {
         var wrap = canvas.parentElement;
         var dpr = window.devicePixelRatio || 1;
+        /* A phone's toolbar folding resizes the window but often not the canvas */
+        if (width === wrap.offsetWidth && height === wrap.offsetHeight && ratio === dpr) return;
+        ratio = dpr;
         width = wrap.offsetWidth;
         height = wrap.offsetHeight;
         canvas.width = width * dpr;
@@ -104,6 +107,30 @@
         phone.style.setProperty('--turn', (tiltX * TILT).toFixed(2) + 'deg');
         phone.style.setProperty('--nod', (-tiltY * TILT).toFixed(2) + 'deg');
         phone.style.setProperty('--glint', (tiltX * 60).toFixed(1) + 'px');
+       }
+
+      /* The glassy dot, painted once and stamped for every point: a gradient per point is slow on phones */
+      var dot = document.createElement('canvas');
+      (function () {
+        var R = 32, c = dot.getContext('2d');
+        dot.width = dot.height = R * 2;
+        var gradient = c.createRadialGradient(R * 0.7, R * 0.7, 0, R, R, R);
+        gradient.addColorStop(0, hexToRgba(palette.muted, 0.7));
+        gradient.addColorStop(0.5, hexToRgba(palette.light, 0.35));
+        gradient.addColorStop(1, hexToRgba(palette.pale, 0.05));
+        c.fillStyle = gradient;
+        c.arc(R, R, R, 0, Math.PI * 2);
+        c.fill();
+       })();
+
+      /* Rest while the hero is scrolled away */
+      var onScreen = true, frame = 0;
+      if ('IntersectionObserver' in window && !still) {
+        new IntersectionObserver(function (entries) {
+          onScreen = entries[entries.length - 1].isIntersecting;
+          cancelAnimationFrame(frame);
+          if (onScreen) frame = requestAnimationFrame(draw);
+         }).observe(canvasWrap);
        }
 
       function draw(t) {
@@ -166,36 +193,24 @@
           var depthOpacity = Math.max(0, p.opacity * perspective) * shown;
 
            /* Draw soft translucent sphere */
-          ctx.beginPath();
-          ctx.arc(finalX, finalY, p.radius * perspective * breathe, 0, Math.PI * 2);
-
-           /* Gradient for glassy effect — palette from CSS vars (or overrides) */
-          var gradient = ctx.createRadialGradient(
-            finalX - p.radius * 0.3 * breathe,
-            finalY - p.radius * 0.3 * breathe,
-            0,
-            finalX,
-            finalY,
-            p.radius * perspective * breathe
-           );
-          gradient.addColorStop(0, hexToRgba(palette.muted, depthOpacity * 0.7));
-          gradient.addColorStop(0.5, hexToRgba(palette.light, depthOpacity * 0.35));
-          gradient.addColorStop(1, hexToRgba(palette.pale, depthOpacity * 0.05));
-
-          ctx.fillStyle = gradient;
-          ctx.fill();
+          var r = p.radius * perspective * breathe;
+          ctx.globalAlpha = Math.min(1, depthOpacity);
+          ctx.drawImage(dot, finalX - r, finalY - r, r * 2, r * 2);
 
            /* Subtle connection lines for nearby points */
           if (z2 > -0.3) {
             ctx.beginPath();
             ctx.arc(finalX, finalY, size.dot, 0, Math.PI * 2);
-            ctx.fillStyle = hexToRgba(palette.dark, depthOpacity * 0.5);
+            ctx.globalAlpha = Math.min(1, depthOpacity * 0.5);
+            ctx.fillStyle = palette.dark;
             ctx.fill();
            }
          });
 
+        ctx.globalAlpha = 1;
+
         if (phone && !still) tiltPhone();
-        if (!still) requestAnimationFrame(draw);
+        if (!still && onScreen) frame = requestAnimationFrame(draw);
        }
 
       window.addEventListener('resize', function() {
@@ -209,7 +224,7 @@
        }, { passive: true });
 
       initPoints();
-      requestAnimationFrame(draw);
+      frame = requestAnimationFrame(draw);
      }
    }
 

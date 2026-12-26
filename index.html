@@ -14,8 +14,8 @@
   <header class="nav">
     <a class="logo" href="index.html">ZoiStudio</a>
     <nav aria-label="Main">
-      <a href="#app">The app</a>
-      <a href="#faq">Questions</a>
+      <a href="#app">TaskSight</a>
+      <a href="#faq">FAQ</a>
       <a href="team.html">Team</a>
       <a href="demo.html">See Demo</a>
       <a href="#contact">Get in touch</a>
@@ -27,6 +27,7 @@
       <div class="hero-canvas-wrap" aria-hidden="true"><canvas></canvas></div>
       <div class="hero-inner">
         <div>
+          <p class="logo page-logo">ZoiStudio</p>
           <h1>Where did I put my cup?</h1>
           <div class="hero-body">
             <p class="lede">TaskSight is an iPhone app for blind and low-vision <br>people. Tell it what you’re looking for, and it talks <br>you there. Point it at a page, and it reads.</p>
@@ -45,49 +46,44 @@
       </div>
     </section>
 
-    <section class="section section--cream-deep" id="app" aria-labelledby="app-title">
-      <div class="center"><h2 id="app-title">For the small things that take a long time.</h2></div>
+    <section class="section section--muted" id="app" aria-labelledby="app-title">
+      <div class="center">
+        <p class="section-label">TaskSight</p>
+        <h2 id="app-title">For the small things that take a long time.</h2>
+      </div>
+      <!-- Find Objects and Read Text are the app's icons, as drawn for the hero film in tools/app-video/app-screen.js; the third is drawn after the VoiceOver icon -->
       <div class="features">
         <article>
-          <div class="stack" aria-hidden="true"><div class="tile tile--back"></div><div class="tile">“Glasses, a little to your left.”</div></div>
+          <div class="stack stack--live" data-confetti aria-hidden="true">
+            <div class="tile tile--back"><svg class="glasses" viewBox="0 0 130 56"><path class="lens" d="M12 19c0-6 4-8 10-8h22c7 0 11 3 11 9 0 15-7 26-21 26S12 35 12 19ZM118 19c0-6-4-8-10-8H86c-7 0-11 3-11 9 0 15 7 26 21 26s22-11 22-27Z"/><path d="M55 21c5-6 15-6 20 0M12 17 4 13M118 17l8-4"/><path class="glint" d="M21 27c0-5 2-8 7-8M84 27c0-5 2-8 7-8"/></svg></div>
+            <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>“Glasses, a little to your right.”</span></div>
+          </div>
           <h3>Find what you need</h3>
-          <p>Glasses, cups and bottles, bags, chairs, the toilet, kitchen appliances and switch panels. With LiDAR it guides you all the way; without, it points you roughly in the right direction.</p>
         </article>
         <article>
-          <div class="stack" aria-hidden="true"><div class="tile tile--back"></div><div class="tile">The letter on the table, read aloud.</div></div>
+          <div class="stack stack--live" aria-hidden="true">
+            <div class="tile tile--back letter"><b>Letter from Birmingham Jail</b><small>16 April 1963</small><p>My Dear Fellow Clergymen:</p><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 8.5h10M7 12h10M7 15.5h6"/></svg><span>The letter on the table, read aloud.</span></div>
+            <p class="letter-quote">“Injustice anywhere is a threat to justice everywhere.”</p>
+          </div>
           <h3>Read what’s in front of you</h3>
-          <p>Live Text for signs and labels. Scan Document to frame a page and hear it. Book mode for page after page.</p>
         </article>
         <article>
-          <div class="stack" aria-hidden="true"><div class="tile tile--back"></div><div class="tile">VoiceOver first.</div></div>
+          <div class="stack stack--live" aria-hidden="true"><div class="tile tile--back"></div><div class="tile"><svg class="tile-icon tile-icon--voiceover" viewBox="-10 -10 62 62"><circle class="badge" cx="21" cy="21" r="21"/><path class="shine" d="M6.5 6.5a20.5 20.5 0 0 1 29 0"/><circle class="ring" cx="21" cy="21" r="17.75"/><circle class="badge" cx="7" cy="33.5" r="10"/><circle class="ring" cx="7" cy="33.5" r="7.9"/><circle class="solid" cx="21" cy="11.9" r="2.4"/><path d="M13.2 16.9 19.7 18.2h2.6l6.5-1.3M19.7 18.2v5.6L17.8 31M22.3 18.2v5.6l1.9 7.2"/><path class="solid" d="M19.7 18.2h2.6v5.8h-2.6z"/><g transform="translate(7 33.5) scale(.78) translate(-7.6 -33.5)"><path class="solid speaker" d="M2 31.8v3.4h2l2.8 2.3v-8l-2.8 2.3z"/><path class="waves" d="M9.1 31.7a2.6 2.6 0 0 1 0 3.6M11.2 29.9a5.1 5.1 0 0 1 0 7.2"/></g></svg><span>Designed for VoiceOver first.</span></div></div>
           <h3>Made to be heard</h3>
-          <p>The app was redesigned around VoiceOver. Your camera is processed on your iPhone, not on a server.</p>
         </article>
-      </div>
-    </section>
-
-    <section class="section section--muted" aria-labelledby="hard-title">
-      <div class="split">
-        <div>
-          <h2 id="hard-title">Near the mug isn’t holding the mug.</h2>
-        </div>
-        <div>
-          <p>To a phone’s depth sensor, a hovering hand and a gripping hand can look almost the same. My earlier method said “found” while the hand was still 5–25 cm short.</p>
-          <p>A newer one, using LiDAR, got 10 of 10 recorded runs right in offline replay. Those are the same recordings I used to design it, so it’s early, and it isn’t in the app yet.</p>
-          <p><a href="mailto:hello@zoistudio.tech?subject=How%20does%20it%20know%20I%20touched%20it?">Ask me how it works</a></p>
-        </div>
       </div>
     </section>
 
     <section class="section" id="faq" aria-labelledby="faq-title">
-      <div class="split" style="align-items:start">
+      <p class="section-label">FAQ</p>
+      <div class="split">
         <h2 id="faq-title">Questions people ask</h2>
         <div class="faq">
-        <details><summary>Can I use it today?</summary><p>It’s early. Email me and tell me how you’d use it.</p></details>
-        <details><summary>Do I need an iPhone with LiDAR?</summary><p>No for reading. For finding objects, LiDAR guides you all the way to the object; other iPhones point you in its rough direction.</p></details>
-        <details><summary>Does my camera feed leave my phone?</summary><p>No. Processing happens on the iPhone.</p></details>
-        <details><summary>Does it replace a cane or a guide dog?</summary><p>No. It isn’t a mobility aid and shouldn’t be used as one.</p></details>
-        <details><summary>What are you working on next?</summary><p>Guiding your hand until you have the thing, warnings about obstacles while walking, and describing what you point at. All experiments for now.</p></details>
+          <details><summary>Can I use it today?</summary><p>We are still in the prototyping stage. Get in touch with us and tell us about your use cases and the challenges you face on a day-to-day basis, and we can add you to the TestFlight.</p></details>
+          <details><summary>What devices does the application support?</summary><p>Right now we only support iPhones with LiDAR. We are working to expand compatibility to other devices. Please stay tuned for updates.</p></details>
+          <details><summary>Does my camera feed leave my phone?</summary><p>No. TaskSight is built to process everything on your iPhone. We follow a privacy-first principle at ZoiStudio. No images, data or personal information leave your phone at any point in time.</p></details>
+          <details><summary>Does it replace a cane or a guide dog?</summary><p>No. TaskSight is not a mobility aid and should not be used as one.</p></details>
         </div>
       </div>
     </section>
@@ -114,6 +110,8 @@
   <script>var canvasSize = { cloud: 1.35, dot: 1.5 };</script>
   <script src="js/canvas.js"></script>
   <script src="js/liquid-glass.js"></script>
+  <script src="js/feature-cards.js"></script>
+  <script src="js/faq.js"></script>
   <script src="js/app-captions.js"></script>
   <script src="js/app-video.js"></script>
 </body>

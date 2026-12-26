@@ -6,6 +6,8 @@
    go and it springs to the nearest tab, opens it and settles back into a pill.
    While you scroll, the pill slides flat to the section in view.
    When a tab opens another page, that page picks the glide up where this one left it.
+   On phones, scrolling down folds the bar into a round menu button and scrolling up
+   unfolds it, in step with the scroll; tapping the button unfolds it too.
 
    Fixed layers, bottom to top:
      .nav-bg    the frosted bar
@@ -14,6 +16,8 @@
      .nav-base  a copy of the labels, cut away where the pill/lens is
      .nav-tint  an accent-coloured copy, magnified, showing only inside the pill/lens
      .nav-lens  the glass; it is on top, so it bends the labels too
+     .nav-menu  the menu button the bar folds into, on phones
+     .nav-home  the name, opposite the menu button while the bar is folded; goes to the top
 
    The bending is an SVG displacement filter used as a backdrop-filter, which
    only Chromium renders. Elsewhere the lens is clear glass without bending. */
@@ -28,8 +32,10 @@
   var MAGNIFY = 1.14;    // how much the lens enlarges the labels
   var LENS_BEND = 24;    // how far the lens's rim bends the image, px
   var BAR_BEND = 26;     // same for the bar's rim, px
+  var CARD_BEND = 24;    // same for the feature cards' rims, px
   var DISPERSION = 0.05; // how much less green and blue bend than red
   var DRAG_START = 5;    // px the pointer must move before a press becomes a drag
+  var FOLD_SCROLL = 150; // px of scrolling that folds the bar into the menu button
 
   var root = document.documentElement;
   // Smooth scrolling for in-page links only, not for arriving at a #section.
@@ -37,6 +43,7 @@
     if (e.target.closest('a[href^="#"]')) root.classList.add('smooth-scroll');
   }, true);
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var phone = window.matchMedia('(max-width: 600px)'); // as in css/site.css
 
   /* --- Layers --- */
   function layer(name) {
@@ -66,6 +73,22 @@
   nav.parentNode.insertBefore(lens, nav.nextSibling);
   nav.parentNode.insertBefore(base, lens);
   nav.parentNode.insertBefore(tint, lens);
+
+  var menu = document.createElement('button');
+  menu.type = 'button';
+  menu.className = 'nav-menu';
+  menu.setAttribute('aria-label', 'Menu');
+  menu.setAttribute('aria-expanded', 'false'); // it is only there while the bar is folded
+  menu.innerHTML = '<span></span><span></span><span></span>';
+  var menuLines = menu.children;
+  nav.parentNode.insertBefore(menu, nav.nextSibling);
+
+  var home = document.createElement('a');
+  home.className = 'logo nav-home';
+  home.href = '#';
+  home.textContent = 'ZoiStudio';
+  home.setAttribute('aria-label', 'ZoiStudio, back to top');
+  nav.parentNode.insertBefore(home, nav);
   root.classList.add('has-glass-nav');
 
   var logo = nav.querySelector('.logo');
@@ -101,8 +124,10 @@
   var size = { w: 0, h: 0 };            // the pill
   var x = { at: 0, v: 0, to: 0 };       // centre of the pill/lens
   var y = { at: 0, v: 0, to: 0 };
-  var wide = { at: 0, v: 0, to: 0 };    // width of the pill (the logo can be wider)
+  var wide = { at: 0, v: 0, to: 0 };    // width of the pill (tabs differ in width)
   var lift = { at: 0, v: 0, to: 0 };    // 0 = flat pill, 1 = raised lens
+  var fold = { at: 0, v: 0, to: 0 };    // 0 = the whole bar, 1 = the menu button
+  var following = false;                // the fold is led by the scroll
   var pressed = false, dragging = false;
   var frame = 0, last = 0;
 
@@ -116,13 +141,13 @@
   }
 
   function tick(now) {
-    var dt = Math.min((now - last) / 1000, 0.032);
+    var dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
     last = now;
     // Once let go, stay raised until the lens has reached its tab.
     if (!pressed && Math.abs(x.to - x.at) < size.w * 0.12) lift.to = 0;
 
     if (reducedMotion.matches) {
-      snap(x); snap(y); snap(wide); lift.to = 0; snap(lift);
+      snap(x); snap(y); snap(wide); lift.to = 0; snap(lift); snap(fold);
     } else {
       for (var t = dt; t > 0; t -= 1 / 240) {
         var h = Math.min(t, 1 / 240);
@@ -130,10 +155,13 @@
         step(y, 340, 30, h);
         step(wide, 340, 30, h);
         step(lift, 420, 27, h);
+        // Close behind the scroll, but still a movement when a flick covers the whole
+        // distance in a frame or two. Springier when it moves by itself.
+        step(fold, following ? 700 : 260, following ? 53 : 23, h);
       }
     }
-    if (!pressed && resting(x, 0.1) && resting(y, 0.1) && resting(wide, 0.1) && lift.to === 0 && resting(lift, 0.002)) {
-      snap(x); snap(y); snap(wide); snap(lift);
+    if (!pressed && resting(x, 0.1) && resting(y, 0.1) && resting(wide, 0.1) && lift.to === 0 && resting(lift, 0.002) && resting(fold, 0.001)) {
+      snap(x); snap(y); snap(wide); snap(lift); snap(fold);
       frame = 0;
     } else {
       frame = requestAnimationFrame(tick);
@@ -142,16 +170,70 @@
   }
   function wake() {
     if (frame) return;
-    last = performance.now();
+    last = 0;
     frame = requestAnimationFrame(tick);
+  }
+
+  function clamp(n) { return Math.max(0, Math.min(1, n)); }
+
+  // Folds the bar towards its right end. Returns what the labels, pill and lens need to go with it.
+  function drawFold(up) {
+    var m = clamp(fold.at);
+    if (reducedMotion.matches) m = Math.round(m);
+    var past = reducedMotion.matches ? 0 : fold.at - m; // the spring's overshoot
+    var w = bar.width + (bar.height - bar.width) * m;
+    // The glass bulges as it is squeezed, and wobbles when it springs into place.
+    var bulge = 1 + 0.1 * Math.sin(Math.PI * m);
+    var wobble = 1 - past * 0.8;
+
+    box(bg, w, bar.height);
+    bg.style.transform = 'translate(' + (bar.right - w) + 'px,' + bar.top + 'px) scale(' +
+      (1 + 0.012 * up) * (m > 0.5 ? wobble : 1) + ',' + (1 + 0.05 * up) * bulge * wobble + ')';
+    fitBarMap(w);
+
+    var icon = clamp((m - 0.4) / 0.6);
+    menu.style.transform = 'translate(' + (bar.right - bar.height) + 'px,' + bar.top + 'px) scale(' + wobble + ')';
+    menu.style.opacity = icon;
+    menu.style.visibility = m > 0.5 ? 'visible' : 'hidden';
+    // The name sits as far from the left edge as the button does from the right.
+    home.style.transform = 'translate(' + bar.left + 'px,' + bar.top + 'px) scale(' + wobble + ')';
+    home.style.opacity = icon;
+    home.style.visibility = menu.style.visibility;
+    // One stretched drop that parts into three lines.
+    for (var i = 0; i < 3; i++) {
+      menuLines[i].style.transform = 'translateY(' + (i - 1) * 6 * icon + 'px) scaleX(' + (1.8 - 0.8 * icon) + ')';
+    }
+
+    nav.style.pointerEvents = m > 0.02 ? 'none' : '';
+    var folded = m === 1 && fold.to === 1;
+    if (folded !== root.classList.contains('nav-folded')) {
+      var focused = nav.contains(document.activeElement) ? document.activeElement : null;
+      var ring = !!focused && focused.matches(':focus-visible');
+      root.classList.toggle('nav-folded', folded); // hides the links, so focus must move on
+      if (folded && focused) menu.focus({ preventScroll: true, focusVisible: ring });
+      if (!folded && document.activeElement === home) {
+        links[0].focus({ preventScroll: true, focusVisible: home.matches(':focus-visible') });
+      }
+    }
+
+    var s = w / bar.width;
+    var labels = clamp(1 - m / 0.6);
+    var move = m ? 'translate(' + bar.right * (1 - s) + 'px,' + (bar.top + bar.height / 2) * (1 - s) + 'px) scale(' + s + ') ' : '';
+    [base, tint].forEach(function (el) {
+      el.style.transform = move;
+      el.style.opacity = labels;
+      el.style.filter = m && labels ? 'blur(' + 5 * m + 'px)' : '';
+    });
+    return { move: move, opacity: labels };
   }
 
   function draw() {
     var up = Math.max(0, lift.at);
     var shown = Math.min(1, up * 1.6);
+    var folding = drawFold(up);
     // Moving glass stretches along its path and thins across it.
     var stretch = Math.min(Math.abs(x.v) / 5000, 0.2) * Math.min(1, up);
-    var w = (wide.at + GROW_X * up) * (1 + stretch);
+    var w = Math.max(0, wide.at + GROW_X * up) * (1 + stretch);
     var h = (size.h + GROW_Y * up) * (1 - stretch * 0.6);
     var left = x.at - w / 2, top = y.at - h / 2;
 
@@ -164,12 +246,12 @@
 
     box(pill, w, h);
     pill.style.borderRadius = rx + 'px / ' + ry + 'px';
-    pill.style.transform = 'translate(' + left + 'px,' + top + 'px)';
-    pill.style.opacity = 1 - shown;
+    pill.style.transform = folding.move + 'translate(' + left + 'px,' + top + 'px)';
+    pill.style.opacity = (1 - shown) * folding.opacity;
 
     // The lens keeps one size and is scaled, so its bend map never has to be redrawn.
-    lens.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + sx + ',' + sy + ')';
-    lens.style.opacity = shown;
+    lens.style.transform = folding.move + 'translate(' + left + 'px,' + top + 'px) scale(' + sx + ',' + sy + ')';
+    lens.style.opacity = shown * folding.opacity;
     lens.style.visibility = shown > 0.01 ? 'visible' : 'hidden';
 
     // The glass's outline, used to show the accent labels and hide the plain ones.
@@ -181,17 +263,17 @@
     base.style.clipPath = 'path(evenodd, "M-99 -99H9999V999H-99z' + outline + '")';
     tintLabels.style.transformOrigin = (x.at - bar.left) + 'px ' + (y.at - bar.top) + 'px';
     tintLabels.style.transform = 'translateX(-50%) scale(' + (1 + (MAGNIFY - 1) * up) + ')';
-
-    bg.style.transform = 'translate(' + bar.left + 'px,' + bar.top + 'px) scale(' +
-      (1 + 0.012 * up) + ',' + (1 + 0.05 * up) + ')';
   }
 
+  // Measured from the bar, not the window: while iOS Safari bounces past the end of
+  // the page, it reports fixed elements as shifted though they have not moved.
   function centre(t) {
-    var r = t.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    var r = t.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    return { x: bar.left + r.left - n.left + r.width / 2, y: bar.top + r.top - n.top + r.height / 2 };
   }
   function aim(t, atX) {
-    var c = centre(t);
+    // On phones the logo is not in the bar: at the top of the page the pill shrinks away.
+    var c = centre(t.offsetWidth ? t : links[0]);
     x.to = atX === undefined ? c.x : atX;
     y.to = c.y;
     wide.to = t.offsetWidth;
@@ -201,9 +283,11 @@
   function nearest(px, py) {
     var best = null, bestD = Infinity;
     targets.forEach(function (t) {
+      if (!t.offsetWidth) return; // the logo, on phones
       var r = t.getBoundingClientRect();
       var dy = py < r.top ? r.top - py : py > r.bottom ? py - r.bottom : 0;
-      var d = Math.abs(px - (r.left + r.width / 2)) + dy * 4;
+      var dx = px < r.left ? r.left - px : px > r.right ? px - r.right : 0; // tabs differ in width
+      var d = dx + dy * 4;
       if (d < bestD) { bestD = d; best = t; }
     });
     return best;
@@ -256,7 +340,7 @@
       try { nav.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
     }
     var t = nearest(e.clientX, e.clientY);
-    var half = size.w / 2 - 6; // the lens may poke out past the ends a little
+    var half = t.offsetWidth / 2 - 6; // the lens may poke out past the ends a little
     aim(t, Math.max(bar.left + half, Math.min(bar.right - half, e.clientX)));
   });
 
@@ -274,19 +358,70 @@
   window.addEventListener('pointerup', function (e) { endPress(e, false); });
   window.addEventListener('pointercancel', function (e) { endPress(e, true); });
 
+  /* --- Phones: fold the bar as the page scrolls --- */
+  var scrolledTo = 0;    // the last scroll position, without iOS's bounce past the ends
+  var touching = false;
+  var foldTimer = 0;
+  function scrollPosition() {
+    return Math.max(0, Math.min(root.scrollHeight - window.innerHeight, window.scrollY));
+  }
+  function setFold(m) { fold.at = fold.to = m; fold.v = 0; }
+
+  function foldByScroll() {
+    var from = scrolledTo, now = scrolledTo = scrollPosition();
+    if (!phone.matches) { setFold(0); return; }
+    if (restoring) { setFold(clamp(now / FOLD_SCROLL)); return; }
+    if (pressed || chosen || now === from) return; // stays open while a tapped tab scrolls the page
+    var rate = 1 / FOLD_SCROLL;
+    // Going up, always be fully open by the top of the page.
+    if (now < from) rate = Math.max(rate, fold.to / from);
+    fold.to = clamp(fold.to + (now - from) * rate);
+    following = true;
+    settleFold();
+    wake();
+  }
+  // Never stay half folded once the scrolling has stopped.
+  function settleFold() {
+    clearTimeout(foldTimer);
+    foldTimer = setTimeout(function () {
+      if (touching || fold.to === 0 || fold.to === 1) return;
+      fold.to = fold.to > 0.5 ? 1 : 0;
+      following = false;
+      wake();
+    }, 120);
+  }
+  ['touchstart', 'touchend', 'touchcancel'].forEach(function (type) {
+    window.addEventListener(type, function (e) {
+      touching = e.touches.length > 0;
+      if (!touching) settleFold();
+    }, { passive: true });
+  });
+
+  menu.addEventListener('click', function () {
+    clearTimeout(foldTimer);
+    fold.to = 0;
+    following = false;
+    root.classList.remove('nav-folded');
+    var t = currentItem();
+    (t.offsetWidth ? t : links[0]).focus({ preventScroll: true, focusVisible: menu.matches(':focus-visible') });
+    wake();
+  });
+
+  home.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // opens elsewhere
+    e.preventDefault();            // keep "#" out of the address
+    window.scrollTo(0, 0);         // smooth, by way of .smooth-scroll
+  });
+
   /* --- Scrolling: follow the section in view, unless a click is still settling --- */
-  var queued = false;
+  // Only reads the layout and sets where things should go: tick() then draws, in this same frame.
   window.addEventListener('scroll', function () {
     // Scrolling can stutter while the page is still loading, so wait longer then.
     if (chosen && !leaving) hold(chosen, document.readyState === 'complete' ? 150 : 600);
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(function () {
-      queued = false;
-      updateTone();
-      if (restoring && !pressed && !chosen) reset();
-      else if (!chosen) update();
-    });
+    foldByScroll();
+    if (restoring && !pressed && !chosen) { reset(); return; }
+    if (!chosen) update();
+    updateTone();
   }, { passive: true });
 
   /* --- Label colour: cream over dark sections, deep green over light ones --- */
@@ -304,13 +439,14 @@
   var refract = !!window.chrome && /Chrome\//.test(navigator.userAgent) &&
     !window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
   var LENS = { id: 'liquid-lens', bend: LENS_BEND, vertical: 0.7, rim: 22 };
-  var BAR = { id: 'liquid-bar', bend: BAR_BEND, vertical: 1, rim: 20 };
+  var BAR = { id: 'liquid-bar', bend: BAR_BEND, vertical: 1, rim: 20, halves: true }; // see fitBarMap()
+  var CARD = { id: 'liquid-card', bend: CARD_BEND, vertical: 1, rim: 34 }; // the feature cards on the home page
 
   if (refract) {
-    [LENS, BAR].forEach(function (s) { s.scale = 2 * s.bend; });
+    [LENS, BAR, CARD].forEach(function (s) { s.scale = 2 * s.bend; });
     var holder = document.createElement('div');
     holder.innerHTML = '<svg aria-hidden="true" width="0" height="0" style="position:absolute">' +
-      filter(LENS) + filter(BAR) + '</svg>';
+      filter(LENS) + filter(BAR) + filter(CARD) + '</svg>';
     document.body.appendChild(holder.firstChild);
     root.classList.add('liquid-glass');
   }
@@ -324,7 +460,11 @@
         '<feColorMatrix in="d' + name + '" values="' + matrix + '" result="c' + name + '"/>';
     }
     return '<filter id="' + spec.id + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
-      '<feImage result="map" x="0" y="0" preserveAspectRatio="none"/>' +
+      (spec.halves
+        ? '<feImage result="left" x="0" y="0" preserveAspectRatio="xMinYMid slice"/>' +
+          '<feImage result="right" y="0" preserveAspectRatio="xMaxYMid slice"/>' +
+          '<feMerge result="map"><feMergeNode in="left"/><feMergeNode in="right"/></feMerge>'
+        : '<feImage result="map" x="0" y="0" preserveAspectRatio="none"/>') +
       channel('R', 1, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0') +
       channel('G', 1 - DISPERSION, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0') +
       channel('B', 1 - DISPERSION * 2, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0') +
@@ -377,11 +517,29 @@
       }
     }
     ctx.putImageData(img, 0, 0);
-    var image = document.querySelector('#' + spec.id + ' feImage');
-    image.setAttribute('width', w);
-    image.setAttribute('height', h);
-    image.setAttribute('href', canvas.toDataURL());
+    var url = canvas.toDataURL();
+    Array.prototype.forEach.call(document.querySelectorAll('#' + spec.id + ' feImage'), function (image) {
+      image.setAttribute('width', w);
+      image.setAttribute('height', h);
+      image.setAttribute('href', url);
+    });
   }
+
+  // The bar's map is shown as a left and a right half, each cropped from the middle. So
+  // the rounded ends keep their shape as the bar folds, without redrawing the map.
+  function fitBarMap(w) {
+    if (!refract || BAR.width === w) return;
+    BAR.width = w;
+    var halves = document.querySelectorAll('#' + BAR.id + ' feImage');
+    var split = Math.floor(w / 2);
+    halves[0].setAttribute('width', split + 1); // overlaps, so there is no seam
+    halves[1].setAttribute('x', split);
+    halves[1].setAttribute('width', w - split);
+  }
+
+  // The feature cards are all one size, set in css/site.css, so their map is drawn once.
+  var card = document.querySelector('.tile:not(.tile--back)');
+  if (card) drawMap(CARD, card.offsetWidth, card.offsetHeight, parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0);
 
   /* --- Layout --- */
   function box(el, w, h) {
@@ -389,15 +547,20 @@
     el.style.height = h + 'px';
   }
   function layout() {
-    bar = nav.getBoundingClientRect();
-    var tab = links[0].getBoundingClientRect(); // every tab is the same size
+    var r = nav.getBoundingClientRect();
+    // The top comes from the CSS, as the measured one is wrong during a bounce (see centre()).
+    bar = new DOMRect(r.left, parseFloat(getComputedStyle(nav).top), r.width, r.height);
+    var tab = links[0].getBoundingClientRect(); // the lens's base size; draw() scales it to each tab
     size.w = tab.width;
     size.h = tab.height;
     var barRadius = Math.min(parseFloat(getComputedStyle(nav).borderTopLeftRadius) || 0, bar.height / 2);
-    box(bg, bar.width, bar.height);
+    box(menu, bar.height, bar.height);
+    home.style.height = bar.height + 'px';
     bg.style.borderRadius = barRadius + 'px';
     box(lens, size.w + GROW_X, size.h + GROW_Y);
     drawMap(BAR, bar.width, bar.height, barRadius);
+    BAR.width = 0;                 // have draw() fit the map again
+    if (!phone.matches) setFold(0);
     drawMap(LENS, size.w + GROW_X, size.h + GROW_Y, Math.min(size.w + GROW_X, size.h + GROW_Y) / 2);
     updateTone();
   }
@@ -422,7 +585,13 @@
     update();
     draw();
   }
-  window.addEventListener('resize', refit);
+  var fittedTo = window.innerWidth;
+  window.addEventListener('resize', function () {
+    // Phone browsers resize the window as their toolbar folds, in the middle of a scroll.
+    if (window.innerWidth === fittedTo) { update(); return; }
+    fittedTo = window.innerWidth;
+    refit();
+  });
   if ('ResizeObserver' in window) {
     new ResizeObserver(function () {
       var r = nav.getBoundingClientRect();
@@ -456,6 +625,7 @@
   var restoring = !!visit && visit.type !== 'navigate'; // reload, back or forward: the old scroll position returns
   function start() {
     var s = takeHandoff();
+    foldByScroll();
     reset();
     if (restoring) {               // jump with the restored scroll position, do not glide
       window.addEventListener('load', function () {

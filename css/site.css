@@ -7,6 +7,7 @@
   --muted: #7A9E76;
   --light: #A8C4A0;
   --pale: #D4E4D2;
+  --pale-deep: #C8D8C4;
   --bg-muted: #DCE8DA;
   --line: rgba(45, 91, 61, 0.16);
   --glass: rgba(255, 255, 255, 0.45);
@@ -14,6 +15,8 @@
   --shadow: 0 8px 32px rgba(45, 91, 61, 0.08);
   --sans: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* Space above and below every section */
+  --gap: clamp(3rem, 5vw, 4rem);
   --side: max(1.5rem, (100% - 1120px) / 2);
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -36,15 +39,17 @@ a { color: inherit; text-underline-offset: 0.2em; }
 /* Nav */
 /* An iOS 26 style glass tab bar. js/liquid-glass.js adds the layers around .nav
    (.nav-bg, .nav-pill, .nav-base, .nav-tint, .nav-lens), moves them, and describes how they fit
-   together. Every tab is --tab wide so the pill and lens never change shape.
+   together. Every tab is its label plus --tab-pad each side, so the gaps between labels are equal.
    Without JS, .nav is a plain dark capsule. */
-.nav { --tab: 7rem; --label: var(--cream); --accent: #A3EBA5; position: fixed; top: 16px; left: 50%; z-index: 12; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); display: flex; flex-wrap: wrap; justify-content: center; padding: 4px; border-radius: 28px; color: var(--label); background: #0D1D13; }
+.nav { --tab-pad: 1.25rem; --label: var(--cream); --accent: #A3EBA5; position: fixed; top: 16px; left: 50%; z-index: 12; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); display: flex; flex-wrap: wrap; justify-content: center; padding: 4px; border-radius: 28px; color: var(--label); background: #0D1D13; }
 .nav-on-light .nav { --label: var(--deep); --accent: #14733A; }
 .nav nav { display: flex; font-size: 0.92rem; font-weight: 500; }
-.nav a { display: inline-flex; align-items: center; justify-content: center; width: var(--tab); min-height: 44px; border-radius: 999px; text-decoration: none; white-space: nowrap; transition: color .3s; }
+.nav a { display: inline-flex; align-items: center; justify-content: center; padding-inline: var(--tab-pad); min-height: 44px; border-radius: 999px; text-decoration: none; white-space: nowrap; transition: color .3s; }
 .nav a:focus-visible { outline: 2px solid var(--label); outline-offset: -4px; }
 .nav-init .nav a, .nav-init .nav-pill { transition: none; }
 .logo { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.03em; }
+/* On phones the name leaves the bar and sits above the page's heading, scrolling with it. */
+.page-logo { display: none; }
 .has-glass-nav .nav { background: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
 .has-glass-nav header.nav > a, .has-glass-nav header.nav > nav > a { color: transparent; }
 .has-glass-nav .nav-base a { color: var(--label) !important; }
@@ -52,7 +57,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 [id] { scroll-margin-top: 6rem; }
 
 .nav-bg, .nav-pill, .nav-lens { position: fixed; top: 0; left: 0; pointer-events: none; }
-.nav-base, .nav-tint { position: fixed; inset: 0 0 auto; z-index: 13; height: 0; pointer-events: none; }
+.nav-base, .nav-tint { position: fixed; inset: 0 0 auto; z-index: 13; height: 0; transform-origin: 0 0; pointer-events: none; }
 .nav-base *, .nav-tint * { pointer-events: none; }
 .nav-tint { -webkit-text-stroke: 0.3px currentColor; }
 
@@ -62,17 +67,29 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .nav-on-light .nav-bg { backdrop-filter: blur(8px) saturate(130%); -webkit-backdrop-filter: blur(8px) saturate(130%); background: rgba(255, 255, 255, 0.45); box-shadow: 0 0 0 0.5px rgba(27, 58, 39, 0.1), 0 1px 3px rgba(27, 58, 39, 0.07), 0 12px 32px -12px rgba(27, 58, 39, 0.26); }
 .liquid-glass.nav-on-light .nav-bg { backdrop-filter: blur(5px) url(#liquid-bar) saturate(130%); }
 /* A faint hairline lit from above: soft along the top, almost gone at the bottom. */
-.nav-bg::after, .nav-lens::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.nav-bg::after, .nav-lens::after, .nav-home::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 
-.nav-pill { z-index: 11; background: rgba(255, 255, 255, 0.15); transition: background-color .3s; }
+.nav-pill { z-index: 11; transform-origin: 0 0; background: rgba(255, 255, 255, 0.15); transition: background-color .3s; }
 .nav-on-light .nav-pill { background: rgba(27, 58, 39, 0.11); }
 
 .nav-lens { z-index: 14; border-radius: 999px; transform-origin: 0 0; visibility: hidden; background: rgba(255, 255, 255, 0.05); box-shadow: 0 0 0 0.5px rgba(13, 29, 19, 0.2), 0 10px 22px -8px rgba(8, 24, 14, 0.4); }
 .nav-on-light .nav-lens { box-shadow: 0 0 0 0.5px rgba(27, 58, 39, 0.2), 0 10px 22px -8px rgba(27, 58, 39, 0.32); }
 .liquid-glass .nav-lens { backdrop-filter: url(#liquid-lens); }
+/* Kept on layers of their own, so folding the bar moves them without repainting the page. */
+@media (max-width: 600px) { .nav-bg, .nav-pill, .nav-base, .nav-tint, .nav-menu, .nav-home { will-change: transform; } }
+/* Phones: the button the bar folds into while scrolling. The glass behind it is .nav-bg. */
+.nav-menu { position: fixed; top: 0; left: 0; z-index: 15; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--cream); cursor: pointer; visibility: hidden; transition: color .3s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.nav-on-light .nav-menu { color: var(--deep); }
+.nav-menu span { grid-area: 1 / 1; width: 20px; border-top: 2px solid; border-radius: 2px; }
+.nav-menu:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+/* Phones: the name, in glass of its own opposite the menu button. */
+.nav-home { position: fixed; top: 0; left: 0; z-index: 15; display: flex; align-items: center; padding-inline: 1.15rem; border-radius: 999px; color: var(--cream); text-decoration: none; white-space: nowrap; visibility: hidden; background: rgba(27, 58, 39, 0.28); backdrop-filter: blur(8px) saturate(130%) brightness(0.6); -webkit-backdrop-filter: blur(8px) saturate(130%) brightness(0.6); box-shadow: 0 1px 3px rgba(8, 24, 14, 0.12), 0 12px 32px -12px rgba(8, 24, 14, 0.45); transition: color .3s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.nav-on-light .nav-home { color: var(--deep); backdrop-filter: blur(8px) saturate(130%); -webkit-backdrop-filter: blur(8px) saturate(130%); background: rgba(255, 255, 255, 0.45); box-shadow: 0 0 0 0.5px rgba(27, 58, 39, 0.1), 0 1px 3px rgba(27, 58, 39, 0.07), 0 12px 32px -12px rgba(27, 58, 39, 0.26); }
+.nav-home:focus-visible { outline-offset: -4px; }
+.nav-folded header.nav { visibility: hidden; }
 @media (prefers-reduced-transparency: reduce) {
-  .nav-bg { background: var(--deep) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  .nav-on-light .nav-bg { background: var(--cream) !important; }
+  .nav-bg, .nav-home { background: var(--deep) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .nav-on-light .nav-bg, .nav-on-light .nav-home { background: var(--cream) !important; }
 }
 @media (forced-colors: active) {
   .nav-base, .nav-tint, .nav-lens { display: none; }
@@ -90,7 +107,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .btn--line::after { display: none; }
 
 /* Hero */
-.hero { position: relative; overflow: hidden; background: var(--cream); color: var(--dark); padding: 9rem var(--side) 5rem; }
+.hero { position: relative; overflow: hidden; background: var(--cream); color: var(--dark); padding: 9rem var(--side) var(--gap); }
 .hero-canvas-wrap { position: absolute; inset: 0; pointer-events: none; opacity: 0.9; }
 .hero-inner { position: relative; display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: center; gap: 3rem; }
 .hero .lede { max-width: 30rem; margin: 1.8rem 0 2.2rem; font-size: 1.2rem; }
@@ -142,13 +159,18 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .island { position: absolute; top: 20px; left: 50%; z-index: 3; width: 80px; height: 24px; margin-left: -40px; border-radius: 20px; background: radial-gradient(circle at 67px 11px, #4A6A86 0 1px, #16222E 2px 4px, #0B1015 5px, #040605 6px); }
 
 /* Sections */
-.section { padding: 7.5rem var(--side); }
+.section { padding: var(--gap) var(--side); }
 /* Opens a page that has no hero, so it clears the fixed nav */
 .section--first { padding-top: 9rem; }
-.section--cream-deep { background: var(--cream-deep); }
 .section--muted { background: var(--bg-muted); }
 .center { max-width: 44rem; margin: 0 auto; text-align: center; }
 .center p { margin-top: 1.2rem; }
+/* Small capitals above a section's heading */
+.center .section-label, #faq .section-label { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.9; text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4); }
+/* The landing hero's text shadows, with a falloff that shrinks with the type so small text stays crisp. */
+#app, #faq { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.2); }
+#app h2, #faq h2 { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4), 0 6px 14px rgba(45, 91, 61, 0.16), 0 18px 44px rgba(45, 91, 61, 0.2); }
+#app h3, #faq summary { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.3), 0 3px 8px rgba(45, 91, 61, 0.16); }
 .split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem 6rem; }
 .split p + p { margin-top: 1rem; }
 .small { font-size: 0.86rem; }
@@ -178,20 +200,74 @@ a { color: inherit; text-underline-offset: 0.2em; }
 /* Feature columns with tilted glass cards */
 .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-top: 4.5rem; text-align: center; }
 .stack { position: relative; height: 230px; margin-bottom: 2rem; }
-.tile { position: absolute; left: 50%; top: 10px; width: 170px; height: 205px; margin-left: -85px; display: flex; flex-direction: column; justify-content: center; padding: 1.2rem; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass); box-shadow: var(--shadow); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); font-family: var(--sans); font-size: 1.15rem; line-height: 1.35; transition: transform .35s; }
-.tile--back { background: var(--pale); transform: translate(26px, -6px) rotate(9deg); }
-.tile:not(.tile--back) { transform: translate(-8px, 4px) rotate(-5deg); }
-.stack:hover .tile:not(.tile--back) { transform: translate(-22px, 0) rotate(-8deg); }
-.features h3 { margin-bottom: 0.8rem; }
+.tile { position: absolute; left: 50%; top: 10px; width: 170px; height: 205px; margin-left: -85px; display: flex; flex-direction: column; padding: 2rem 1.2rem 0; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass); box-shadow: var(--shadow); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); font-family: var(--sans); font-size: 1.15rem; line-height: 1.35; transition: transform .35s; }
+/* A round button like those on the app's dial, in the site's green. The inset shadows draw a cream ring just inside its edge. */
+.tile-icon { flex: none; width: 42px; height: 42px; margin: 0 auto; padding: 10px; border-radius: 50%; background: var(--dark); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 0 0 2.5px var(--dark), inset 0 0 0 4px var(--cream), 0 4px 12px rgba(45, 91, 61, 0.28); fill: none; stroke: var(--cream); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* VoiceOver: the speaker's badge, ringed too, interrupts the ring and bulges out of the button's lower left.
+   The button is drawn in the SVG, 10px in from each side, because Safari clips an SVG to its own
+   border-radius even with overflow: visible. The negative margin keeps it level with the others. */
+.tile-icon--voiceover { width: 62px; height: 62px; margin: -10px auto; padding: 0; border-radius: 0; background: none; box-shadow: none; stroke-width: 2; filter: drop-shadow(0 4px 6px rgba(45, 91, 61, 0.28)); }
+.tile-icon--voiceover .shine { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1; }
+.tile-icon--voiceover .ring { stroke-width: 1.5; }
+.tile-icon--voiceover .badge { fill: var(--dark); stroke: none; }
+.tile-icon--voiceover .solid { fill: var(--cream); }
+.tile-icon--voiceover circle.solid { stroke: none; }
+.tile-icon--voiceover .speaker { stroke-width: 0.8; }
+.tile-icon--voiceover .waves { stroke-width: 1.4; }
+/* Centred in the space between the icon and the card's bottom edge */
+.tile span { margin-block: auto; }
+.tile--back { background: var(--pale-deep); }
+
+/* The front cards are clear glass: a light frost, so what is behind stays recognisable, and in Chromium
+   a rim that bends it (the filter is made by js/liquid-glass.js). */
+.tile:not(.tile--back) { background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.22)); backdrop-filter: blur(3px) saturate(140%); -webkit-backdrop-filter: blur(3px) saturate(140%); box-shadow: var(--shadow), inset 0 1px 1px rgba(255, 255, 255, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.35); }
+.liquid-glass .tile:not(.tile--back) { backdrop-filter: blur(1.2px) url(#liquid-card) saturate(140%); }
+
+/* The stacks move: js/feature-cards.js adds .is-aligned on hover or tap: the
+   cards meet, and the front one stops frosting and bending so the back one can be seen through it. The cards
+   ignore the pointer so that their moving can't end the hover. */
+.stack--live > * { pointer-events: none; }
+.stack--live .tile { transition: transform .35s cubic-bezier(.3, 1.3, .5, 1), background-color .35s, backdrop-filter .35s, -webkit-backdrop-filter .35s; }
+.stack--live .tile--back { transform: translate(54px, -4px) rotate(7deg); }
+.stack--live .tile:not(.tile--back) { transform: translate(-44px, 4px) rotate(-5deg); }
+.stack--live.is-aligned .tile, .stack--live.is-aligned .tile:not(.tile--back) { transform: none; }
+.stack--live.is-aligned .tile:not(.tile--back) { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(0) saturate(100%); -webkit-backdrop-filter: blur(0) saturate(100%); }
+.stack--live .tile span, .stack--live:has(.letter) .tile-icon { transition: opacity .2s; }
+/* The words give way to what is on the back card; while that is empty (VoiceOver, for now) they stay */
+.stack--live.is-aligned .tile--back:not(:empty) + .tile span, .stack--live.is-aligned:has(.letter) .tile-icon { opacity: 0; }
+/* Cream, like the letter, with a green tint in the lenses so they stand out from it */
+.tile--back:has(.glasses) { background: var(--cream); }
+.glasses { width: 88px; margin: 69px auto 0; fill: none; stroke: var(--deep); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.glasses .lens { fill: var(--pale); }
+.glasses .glint { stroke: #fff; stroke-width: 2.5; }
+/* The letter: its heading, then ruled lines standing in for the text */
+.stack .letter { padding: 1.1rem 1rem 0; background: var(--cream); color: var(--muted); font-family: Georgia, "Times New Roman", serif; font-size: 0.42rem; line-height: 1.3; text-align: left; }
+.letter b { font-size: 0.54rem; font-weight: 400; line-height: 1.15; }
+.letter small { margin: 0.3rem 0 0.6rem; font-size: inherit; }
+.letter p { margin-bottom: 0.2rem; }
+.letter i { height: 1px; margin-top: 7px; background: var(--line); }
+.letter i:nth-of-type(4n) { width: 60%; }
+.letter-quote { position: absolute; left: 50%; bottom: 30px; width: 146px; margin-left: -73px; padding: 0.5rem 0.6rem; border-radius: 10px; background: var(--pale); color: var(--dark); box-shadow: 0 3px 10px rgba(27, 58, 39, 0.1); font-size: 0.72rem; line-height: 1.4; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .3s; }
+.is-aligned .letter-quote { opacity: 1; transform: none; transition-delay: .25s; }
+.confetti { position: absolute; left: 50%; top: 110px; width: 7px; height: 7px; margin-left: -3px; }
 
 /* Big figure */
 .figure { font-family: var(--sans); font-size: clamp(4rem, 11vw, 8rem); line-height: 1; }
 
 /* FAQ */
+#faq .section-label { margin-bottom: 2.5rem; text-align: center; }
+/* Beside the list, the heading centres on the whole section: this cancels the label's line and margin above it. */
+@media (min-width: 800.02px) { #faq h2 { margin-top: calc(-2.5rem - 0.78rem * 1.65); } }
 .faq { border-top: 1px solid var(--line); }
 .faq details { border-bottom: 1px solid var(--line); }
 .faq summary { padding: 1.3rem 0; cursor: pointer; font-family: var(--sans); font-size: 1.3rem; }
 .faq details p { padding-bottom: 1.4rem; }
+/* Our own triangle in place of the browser's, so it can turn as js/faq.js slides the answer open */
+.faq summary { list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: ""; display: inline-block; width: 0.6em; height: 0.65em; margin-right: 0.45em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); transition: transform .32s cubic-bezier(.25, .8, .3, 1); }
+.faq details[open]:not(.is-closing) summary::before { transform: rotate(90deg); }
+@media (forced-colors: active) { .faq summary::before { forced-color-adjust: none; background: CanvasText; } }
 
 /* Contact */
 .contact { background: var(--deep); color: var(--cream); }
@@ -238,6 +314,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .team-card h2 + .team-role { margin-top: 0.4rem; }
 .team-bio { margin-top: 1.4rem; }
 .team-label { margin-bottom: 0.8rem; color: var(--role); font-size: 0.82rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+.center .team-label { margin-top: 0; }
 .team-label--solo { margin-bottom: 2rem; text-align: center; }
 .team-email { display: inline-block; margin-top: 0.6rem; padding: 0.8rem 2.2rem; border-radius: 100px; background: var(--dark); color: var(--cream); font-size: 0.95rem; font-weight: 500; text-decoration: none; box-shadow: 0 2px 4px rgba(94, 67, 18, 0.2), 0 10px 24px -4px rgba(94, 67, 18, 0.35); transition: transform .35s, box-shadow .35s; }
 .team-email:hover { transform: translateY(-2px); box-shadow: 0 3px 6px rgba(94, 67, 18, 0.2), 0 16px 32px -4px rgba(94, 67, 18, 0.42); }
@@ -254,19 +331,26 @@ a { color: inherit; text-underline-offset: 0.2em; }
   /* Stacked: the text centres over the phone. */
   .hero-inner { text-align: center; }
   .hero-body { margin-inline: auto; }
-  .section { padding-block: 5rem; }
   .team-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
   .team-grid .team-card { padding: 1.6rem 0.8rem; }
   .team-card--founder { padding-inline: 1.5rem; }
   .section--first { padding-top: 10rem; }
-  .nav { --tab: min(6rem, (100vw - 32px) / 5); }
-  .nav .logo { width: 6.6rem; }
+  .nav { --tab-pad: min(1.25rem, 2.8vw); }
   .nav nav { font-size: clamp(0.6rem, 2.95vw, 0.86rem); }
   .footer { flex-direction: column; gap: 1.2rem; text-align: center; }
   .paths a { grid-template-columns: 1fr auto; }
   .paths a span:not([aria-hidden]) { grid-row: 2; }
 }
+/* Phones: the bar is one line of links */
+@media (max-width: 600px) {
+  .nav .logo { display: none; }
+  .page-logo { display: block; width: fit-content; margin: 0 0 1.2rem; font-family: var(--sans); font-size: 1.5rem; line-height: 1.2; -webkit-user-select: none; user-select: none; }
+  .hero .page-logo { margin-inline: auto; }
+  /* The landing hero's name: regular weight, with the headline's shadows at a falloff sized for it. */
+  .hero-inner .page-logo { font-weight: 400; text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4), 0 4px 10px rgba(45, 91, 61, 0.18), 0 12px 30px rgba(45, 91, 61, 0.22); }
+  .hero, .section--first { padding-top: 7rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   .smooth-scroll { scroll-behavior: auto; }
-  * { transition: none !important; }
+  *, ::before, ::after { transition: none !important; }
 }
