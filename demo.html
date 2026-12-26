@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZoiStudio — See the TaskSight demo</title>
+  <meta name="description" content="An interactive demo of how TaskSight guides you to everyday objects with spoken directions.">
+  <!-- Crossfade between pages. Inline: Chrome can skip the fade if this waits for the stylesheet. -->
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <a class="logo" href="index.html">ZoiStudio</a>
+    <nav aria-label="Main">
+      <a href="index.html#app">The app</a>
+      <a href="index.html#faq">Questions</a>
+      <a href="team.html">About</a>
+      <a href="demo.html" aria-current="page">See Demo</a>
+      <a href="index.html#contact">Get in touch</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section section--first" aria-labelledby="demo-title">
+      <div class="demo" id="demo">
+        <div>
+          <h1 id="demo-title">Find something without looking.</h1>
+          <fieldset class="demo-picker">
+            <legend>What are you looking for?</legend>
+            <label><input type="radio" name="target" value="cup" checked><span>Cup</span></label>
+            <label><input type="radio" name="target" value="glasses"><span>Glasses</span></label>
+            <label><input type="radio" name="target" value="backpack"><span>Backpack</span></label>
+            <label><input type="radio" name="target" value="switch panel"><span>Switch panel</span></label>
+          </fieldset>
+          <div class="demo-controls">
+            <button type="button" class="btn" id="demoStart">Start</button>
+            <button type="button" class="btn btn--line" id="demoLeft" disabled>← Turn left</button>
+            <button type="button" class="btn btn--line" id="demoForward" disabled>Step forward</button>
+            <button type="button" class="btn btn--line" id="demoRight" disabled>Turn right →</button>
+          </div>
+          <label class="demo-sound"><input type="checkbox" id="demoSound"> Speak the guidance aloud</label>
+          <div class="demo-done" id="demoDone" hidden>
+            <p>Found it. What would you want to find at home?</p>
+            <a class="btn" href="mailto:hello@zoistudio.tech?subject=What%20I%20would%20want%20to%20find">Tell me</a>
+          </div>
+          <p class="small">A simplified illustration, not the app itself. Arrow keys work too.</p>
+        </div>
+        <div class="phone">
+          <div class="island"></div>
+          <div class="screen demo-stage" id="demoStage">
+            <div class="demo-reticle" aria-hidden="true"></div>
+            <div class="demo-target" id="demoTarget" aria-hidden="true" hidden></div>
+            <p class="demo-say" id="demoSay" role="status" aria-live="polite">Press Start when you are ready.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand" href="https://www.rungta.com">
+      <img src="Assets/Images/RUNGTA%20GROUP%20LOGO_cream_dark_green.webp" alt="">
+      <span>A Rungta Group Venture</span>
+    </a>
+    <p>© 2026 ZoiStudio. All rights reserved.</p>
+  </footer>
+
+  <script src="js/liquid-glass.js"></script>
+  <script src="js/demo.js"></script>
+</body>
+</html>

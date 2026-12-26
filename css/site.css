@@ -18,7 +18,10 @@
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; }
+/* Only once an in-page link is clicked (js/liquid-glass.js adds the class), so arriving at page.html#section doesn't scroll there. */
+.smooth-scroll { scroll-behavior: smooth; }
+/* The crossfade between pages, switched on in each page's head. It is short so the old lens does not linger beside the new one. The nav stays in the root snapshot: named separately, its glass would lose its backdrop. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .12s; }
 body { font-family: var(--sans); background: var(--cream); color: var(--dark); line-height: 1.65; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--sans); font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
 h1 { font-size: clamp(3rem, 7vw, 5.5rem); }
@@ -101,8 +104,11 @@ a { color: inherit; text-underline-offset: 0.2em; }
 @media (max-width: 540px) { .hero-body br { display: none; } }
 /* Safari's text-wrap: pretty re-wraps the set lines, so hold them. */
 @media (min-width: 540.02px) { .hero-body .lede { white-space: nowrap; } }
-.hero-inner .btn--cream { background: var(--dark); border-color: var(--dark); color: var(--cream); }
-.hero-inner .btn--cream::after { background: var(--light); }
+/* Dark glass in the headline's green. The backdrop is dimmed and its contrast raised so the dots
+   show as darker green: lighter ones look as if they float on top of the button. */
+.hero-btn { display: inline-block; padding: 0.85rem 2.4rem; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 100px; background: linear-gradient(rgba(8, 100, 40, 0.5), rgba(0, 88, 28, 0.5)); backdrop-filter: blur(0.5px) grayscale(1) brightness(0.55) contrast(6) brightness(0.48); -webkit-backdrop-filter: blur(0.5px) grayscale(1) brightness(0.55) contrast(6) brightness(0.48); box-shadow: 0 0 0 0.5px rgba(45, 91, 61, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -6px 12px -6px rgba(255, 255, 255, 0.22), 0 8px 24px -8px rgba(45, 91, 61, 0.35); color: var(--cream); font-size: 0.95rem; font-weight: 500; letter-spacing: 0.01em; text-decoration: none; transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.4, 0.92), box-shadow 0.35s cubic-bezier(0.25, 0.46, 0.4, 0.92); }
+.hero-btn:hover { transform: translateY(-2px); box-shadow: 0 0 0 0.5px rgba(45, 91, 61, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -6px 12px -6px rgba(255, 255, 255, 0.22), 0 14px 30px -8px rgba(45, 91, 61, 0.45); }
+@media (prefers-reduced-transparency: reduce) { .hero-btn { background: var(--dark); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 
 /* Phone */
 /* A metal band (the background), a black bezel (::before), then the screen. ::after is the side
@@ -137,6 +143,8 @@ a { color: inherit; text-underline-offset: 0.2em; }
 
 /* Sections */
 .section { padding: 7.5rem var(--side); }
+/* Opens a page that has no hero, so it clears the fixed nav */
+.section--first { padding-top: 9rem; }
 .section--cream-deep { background: var(--cream-deep); }
 .section--muted { background: var(--bg-muted); }
 .center { max-width: 44rem; margin: 0 auto; text-align: center; }
@@ -147,6 +155,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 
 /* Demo */
 .demo { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem 5rem; }
+.demo h1 { font-size: clamp(2.2rem, 4.5vw, 3.5rem); }
 .demo-picker { border: 0; margin: 2rem 0 1.5rem; }
 .demo-picker legend { margin-bottom: 0.7rem; font-size: 0.92rem; }
 .demo-picker label { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin: 0 1.3rem 0 0; cursor: pointer; font-family: var(--sans); font-size: 1.25rem; }
@@ -212,6 +221,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   .hero-inner { text-align: center; }
   .hero-body { margin-inline: auto; }
   .section { padding-block: 5rem; }
+  .section--first { padding-top: 10rem; }
   .nav { --tab: min(6rem, (100vw - 32px) / 5); }
   .nav .logo { width: 6.6rem; }
   .nav nav { font-size: clamp(0.6rem, 2.95vw, 0.86rem); }
@@ -220,6 +230,6 @@ a { color: inherit; text-underline-offset: 0.2em; }
   .paths a span:not([aria-hidden]) { grid-row: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  .smooth-scroll { scroll-behavior: auto; }
   * { transition: none !important; }
 }

@@ -1,4 +1,4 @@
-/* Interactive "find it without looking" demo for index.html (#demo).
+/* Interactive "find it without looking" demo for demo.html (#demo).
  * Vanilla JS, no dependencies. Returns early if the demo markup is absent. */
 (function () {
   'use strict';

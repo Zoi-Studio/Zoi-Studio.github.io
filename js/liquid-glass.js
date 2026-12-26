@@ -5,6 +5,7 @@
    what is under it; drag it along the bar and it stretches with its speed. Let
    go and it springs to the nearest tab, opens it and settles back into a pill.
    While you scroll, the pill slides flat to the section in view.
+   When a tab opens another page, that page picks the glide up where this one left it.
 
    Fixed layers, bottom to top:
      .nav-bg    the frosted bar
@@ -31,6 +32,10 @@
   var DRAG_START = 5;    // px the pointer must move before a press becomes a drag
 
   var root = document.documentElement;
+  // Smooth scrolling for in-page links only, not for arriving at a #section.
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a[href^="#"]')) root.classList.add('smooth-scroll');
+  }, true);
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* --- Layers --- */
@@ -121,7 +126,7 @@
     } else {
       for (var t = dt; t > 0; t -= 1 / 240) {
         var h = Math.min(t, 1 / 240);
-        step(x, dragging ? 900 : 340, dragging ? 48 : 27, h);
+        step(x, dragging ? 900 : 150, dragging ? 48 : 18, h); // lower stiffness = slower glide
         step(y, 340, 30, h);
         step(wide, 340, 30, h);
         step(lift, 420, 27, h);
@@ -207,11 +212,18 @@
   var chosen = null; // a tab just opened; holds the pill while the page scrolls there
   var settle = 0;
   function update() { if (!pressed) aim(chosen || currentItem()); }
-  function release() { chosen = null; update(); }
-  function choose(t) {
+  var leaving = false; // the chosen tab opens another page
+  function release() { chosen = null; leaving = false; update(); }
+  function hold(t, ms) {
     chosen = t;
     clearTimeout(settle);
-    settle = setTimeout(release, 1200); // in case the click causes no scrolling
+    settle = setTimeout(release, ms);
+  }
+  function choose(t) {
+    var url = t.href.split('#');
+    leaving = url.length < 2 || url[0] !== location.href.split('#')[0];
+    // In case the click causes no scrolling, or the other page never opens.
+    hold(t, leaving ? 4000 : 1200);
     lift.to = 1;
     update();
   }
@@ -265,16 +277,15 @@
   /* --- Scrolling: follow the section in view, unless a click is still settling --- */
   var queued = false;
   window.addEventListener('scroll', function () {
-    if (chosen) {
-      clearTimeout(settle);
-      settle = setTimeout(release, 150);
-    }
+    // Scrolling can stutter while the page is still loading, so wait longer then.
+    if (chosen && !leaving) hold(chosen, document.readyState === 'complete' ? 150 : 600);
     if (queued) return;
     queued = true;
     requestAnimationFrame(function () {
       queued = false;
       updateTone();
-      if (!chosen) update();
+      if (restoring && !pressed && !chosen) reset();
+      else if (!chosen) update();
     });
   }, { passive: true });
 
@@ -394,23 +405,93 @@
     press = null;
     pressed = dragging = false;
     chosen = null;
+    leaving = false;
+    clearTimeout(settle);
     layout();
     aim(currentItem());
     snap(x); snap(y); snap(wide);
     lift.to = 0; snap(lift);
     draw();
   }
-  window.addEventListener('resize', reset);
-  window.addEventListener('pageshow', function (e) { if (e.persisted) reset(); });
+  function refit() {               // the layout changed; do not cut a glide short
+    if (!chosen || pressed) { reset(); return; }
+    var old = bar;
+    layout();
+    x.at += bar.left - old.left;
+    y.at += bar.top - old.top;
+    update();
+    draw();
+  }
+  window.addEventListener('resize', refit);
   if ('ResizeObserver' in window) {
     new ResizeObserver(function () {
       var r = nav.getBoundingClientRect();
-      if (r.width !== bar.width || r.height !== bar.height) reset();
+      if (r.width !== bar.width || r.height !== bar.height) refit();
     }).observe(nav);
   }
+
+  /* --- Between pages: hand the moving pill to the page being opened --- */
+  var HANDOFF = 'glass-nav';
+  window.addEventListener('pagehide', function () {
+    if (!leaving || reducedMotion.matches) return;
+    try {
+      sessionStorage.setItem(HANDOFF, JSON.stringify({
+        tab: targets.indexOf(chosen), time: Date.now(), view: window.innerWidth, bar: bar.width,
+        x: x.at - bar.left, xv: x.v, y: y.at - bar.top, yv: y.v,
+        wide: wide.at, widev: wide.v, lift: lift.at, liftv: lift.v, liftto: lift.to
+      }));
+    } catch (err) { /* no storage: the next page starts at rest */ }
+  });
+  function takeHandoff() {         // read once, then forget
+    try {
+      var s = JSON.parse(sessionStorage.getItem(HANDOFF));
+      sessionStorage.removeItem(HANDOFF);
+      var valid = s && ['tab', 'time', 'view', 'bar', 'x', 'xv', 'y', 'yv', 'wide', 'widev', 'lift', 'liftv', 'liftto']
+        .every(function (k) { return Number.isFinite(s[k]); });
+      return valid ? s : null;
+    } catch (err) { return null; }
+  }
+
+  var visit = performance.getEntriesByType('navigation')[0];
+  var restoring = !!visit && visit.type !== 'navigate'; // reload, back or forward: the old scroll position returns
+  function start() {
+    var s = takeHandoff();
+    reset();
+    if (restoring) {               // jump with the restored scroll position, do not glide
+      window.addEventListener('load', function () {
+        setTimeout(function () { restoring = false; }, 150);
+      });
+      return;
+    }
+    var hashed = spy.filter(function (p) { return location.hash && p.link.hash === location.hash; })[0];
+    var tab = hashed ? hashed.link : currentItem();
+    var age = s ? Date.now() - s.time : -1;
+    var resume = age >= 0 && age < 2000 && !reducedMotion.matches && targets[s.tab] === tab &&
+      s.view === window.innerWidth && Math.abs(s.bar - bar.width) < 1;
+    if (!hashed && !resume) return;
+
+    hold(tab, hashed ? 4000 : 1200);
+    aim(tab);
+    if (resume) {
+      x.at = bar.left + s.x; x.v = s.xv;
+      y.at = bar.top + s.y; y.v = s.yv;
+      wide.at = s.wide; wide.v = s.widev;
+      lift.at = s.lift; lift.v = s.liftv;
+      lift.to = s.liftto;          // tick() lowers it on arrival
+    } else {
+      snap(x); snap(y); snap(wide);
+    }
+    draw();
+    // The scroll to the hash may only begin once everything has loaded.
+    if (hashed) window.addEventListener('load', function () { if (chosen === tab && !leaving) hold(tab, 1200); });
+  }
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { takeHandoff(); reset(); }
+  });
+
   // Start in the right label colour instead of fading to it on load.
   root.classList.add('nav-init');
-  reset();
+  start();
   targets.concat(Array.prototype.slice.call(document.querySelectorAll('.nav-base a, .nav-tint a, .nav-pill')))
     .forEach(function (el) { void getComputedStyle(el).color; }); // apply before transitions return
   root.classList.remove('nav-init');
