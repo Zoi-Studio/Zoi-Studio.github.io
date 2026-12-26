@@ -3,328 +3,152 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZoiStudio — Where Medicine Meets Spatial Intelligence</title>
-     <link rel="stylesheet" href="css/base.css">
-     <link rel="stylesheet" href="css/nav.css">
-     <link rel="stylesheet" href="css/hero.css">
-     <link rel="stylesheet" href="css/sections.css">
-     <link rel="stylesheet" href="css/components.css">
+  <title>ZoiStudio — TaskSight helps you find it, reach it, read it</title>
+  <meta name="description" content="TaskSight is an iPhone app for blind and low-vision people that guides you to everyday objects and reads text aloud. Built by ZoiStudio.">
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <a class="logo" href="index.html">ZoiStudio</a>
+    <nav aria-label="Main">
+      <a href="#try">Try it</a>
+      <a href="#app">The app</a>
+      <a href="#faq">Questions</a>
+      <a href="team.html">About</a>
+      <a href="#contact">Get in touch</a>
+    </nav>
+  </header>
 
-  <!-- ======== Navigation ======== -->
-  <nav class="nav" id="nav">
-    <a href="#hero" class="nav-logo">ZoiStudio</a>
-    <ul class="nav-links">
-      <li><a href="#vision">Vision</a></li>
-      <li><a href="#what-we-do">What We Do</a></li>
-      <li><a href="#approach">Our Approach</a></li>
-      <li><a href="#roadmap">Roadmap</a></li>
-      <li><a href="team.html">Team</a></li>
-      <li><a href="mailto:hello@zoistudio.tech" class="nav-cta">Get In Touch</a></li>
-    </ul>
-    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-  </nav>
-
-  
-
-  <div class="mobile-menu" id="mobileMenu">
-    <a href="#vision" class="mobile-link">Vision</a>
-    <a href="#what-we-do" class="mobile-link">What We Do</a>
-    <a href="#approach" class="mobile-link">Our Approach</a>
-    <a href="#roadmap" class="mobile-link">Roadmap</a>
-    <a href="team.html" class="mobile-link">Team</a>
-    <a href="mailto:hello@zoistudio.tech" class="mobile-link">Get In Touch</a>
-  </div>
-
-  <!-- ======== Hero Section ======== -->
-  <section class="hero" id="hero">
-    <div class="hero-canvas-wrap">
-      <canvas id="heroCanvas"></canvas>
-    </div>
-    <div class="hero-content">
-      <div class="reveal">
-        <p class="section-label">ZoiStudio</p>
-      </div>
-      <h1 class="reveal">Where medicine meets spatial intelligence</h1>
-      <p class="hero-tagline reveal">
-        We build tools that help healthcare professionals see deeper, plan smarter,
-        and deliver better care &mdash; powered by the intersection of medical expertise
-        and spatial computing.
-      </p>
-      <a href="#vision" class="hero-btn reveal">Explore</a>
-    </div>
-    <div class="scroll-hint">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M7 13l5 5 5-5"/>
-        <path d="M7 7l5 5 5-5"/>
-      </svg>
-    </div>
-  </section>
-
-  <!-- ======== Vision Section ======== -->
-  <section class="section bg--green" id="vision">
-    <div class="reveal">
-      <p class="section-label">Our Vision</p>
-    </div>
-    <h2 class="reveal">Healthcare is becoming spatial</h2>
-    <div class="section-intro vision-text">
-      <p class="reveal">
-        Medicine has always been visual &mdash; but most of it still exists in flat,
-        two-dimensional formats. MR images are scanned in slices. Surgical training
-        relies on textbooks or watching from the back of an operating room. Post-op
-        complications often go unnoticed until it's too late.
-      </p>
-      <p class="reveal">
-        We believe there's a better way. By bringing spatial computing, 3D
-        reconstruction, and intelligent automation into healthcare workflows, we can
-        help doctors make better decisions before they ever pick up a scalpel &mdash; and
-        help patients recover more safely after the procedure is over.
-      </p>
-      <div class="vision-stat reveal">
-        <p>
-          The intersection of XR and healthcare is growing at 34% CAGR, yet most
-          tools in this space are still generic, hand-crafted content &mdash; not
-          personalized, case-specific understanding of the patient's own body.
-          That's what we're solving.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <hr class="divider">
-
-  <!-- ======== What We Do ======== -->
-  <section class="section bg--cream" id="what-we-do">
-    <div class="reveal">
-      <p class="section-label">What We Do</p>
-    </div>
-    <h2 class="reveal">Tools for better healthcare</h2>
-    <div class="section-intro">
-      <p class="reveal">
-        We're building a suite of tools that span the entire care continuum &mdash; from
-        pre-operative planning to post-operative recovery. Each product shares a core
-        capability: turning medical data into actionable, spatial understanding.
-      </p>
-    </div>
-    <div class="cards-grid cards-3 stagger-children">
-
-      <!-- Card 1 -->
-      <div class="card reveal">
-        <div class="card-icon">
-           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-             <circle cx="12" cy="12" r="9"/>
-             <polyline points="5 12 8 12 11 7 14 17 16 12 19 12"/>
-           </svg>
+  <main id="main">
+    <section class="hero">
+      <div class="hero-canvas-wrap" aria-hidden="true"><canvas></canvas></div>
+      <div class="hero-inner">
+        <div>
+          <h1>Where did I put my cup?</h1>
+          <div class="hero-body">
+            <p class="lede">TaskSight is an iPhone app for blind and low-vision <br>people. Tell it what you’re looking for, and it talks <br>you there. Point it at a page, and it reads.</p>
+            <div class="hero-cta"><a class="btn btn--cream" href="mailto:hello@zoistudio.tech?subject=I%20want%20to%20try%20TaskSight">Ask to try it</a></div>
+          </div>
         </div>
-        <h3>Surgical Training &amp; Simulation</h3>
-        <p>
-          Immersive training tools that prepare surgical professionals for any case &mdash;
-          from basic spatial visualization to complex, patient-specific scenarios built
-          directly from real surgical data.
-        </p>
-      </div>
-
-      <!-- Card 2 -->
-      <div class="card reveal">
-        <div class="card-icon">
-           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-             <path d="M8 12s-2.5 2-3 3c-1 1-2 1.5-2 1.5s1 2 3 2c1.5 0 2-0.5 3-1.5L12 14l3 1.5c1 1 1.5 1.5 3 1.5s3-2 3-2 0-0.5-2-1.5c-0.5-1-3-3-3-3z"/>
-             <line x1="9" y1="10" x2="15" y2="10" stroke-width="2"/>
-           </svg>
-        </div>
-        <h3>Post-Op Care &amp; Prediction</h3>
-        <p>
-          Tools that predict and flag post-operative complications before they escalate &mdash;
-          from delirium risk to surgical site issues &mdash; so care teams can intervene
-          proactively, not reactively.
-        </p>
-      </div>
-
-      <!-- Card 3 -->
-      <div class="card reveal">
-        <div class="card-icon">
-           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-             <path d="M5 7s1-1 3-1 3 1 3 1v10H5z"/>
-             <path d="M11 7s1-1 3-1 3 1 3 1v10h-3"/>
-           </svg>
-        </div>
-        <h3>Patient Education</h3>
-        <p>
-          Making complex medical information accessible through 3D visualization.
-          Patients understand their conditions and procedures better when they can
-          see them &mdash; not just hear about them.
-        </p>
-      </div>
-
-    </div>
-  </section>
-
-  <hr class="divider">
-
-  <!-- ======== Our Approach (Differentiator) ======== -->
-  <section class="section bg--green" id="approach">
-    <div class="reveal">
-      <p class="section-label">Our Approach</p>
-    </div>
-    <h2 class="reveal">What makes us different</h2>
-    <div class="section-intro">
-      <p class="reveal">
-        Most medical training and visualization tools are built the same way &mdash;
-        hand-crafted, generic, and expensive. We're taking a different approach
-        that changes both the cost structure and what's possible.
-      </p>
-    </div>
-    <div class="cards-grid cards-3 stagger-children">
-
-      <div class="card reveal">
-         <div class="approach-icon">
-           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round">
-             <circle cx="12" cy="12" r="5"/>
-             <circle cx="12" cy="12" r="7"/>
-             <line x1="12" y1="2" x2="12" y2="5"/>
-             <line x1="12" y1="19" x2="12" y2="22"/>
-             <line x1="2" y1="12" x2="5" y2="12"/>
-             <line x1="19" y1="12" x2="22" y2="12"/>
-           </svg>
-         </div>
-        <h3>Built from real data</h3>
-        <p>
-          Our simulations are generated from actual surgical video and imaging &mdash;
-          not hand-modeled generic libraries. That means every training scenario
-          is case-specific, clinically accurate, and a fraction of the cost to produce.
-        </p>
-      </div>
-
-      <div class="card reveal">
-         <div class="approach-icon">
-           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round">
-             <circle cx="6" cy="7" r="1.5"/>
-             <circle cx="18" cy="7" r="1.5"/>
-             <circle cx="12" cy="17" r="1.5"/>
-             <line x1="7.5" y1="8" x2="10.5" y2="15"/>
-             <line x1="16.5" y1="8" x2="13.5" y2="15"/>
-             <line x1="7.5" y1="7" x2="16.5" y2="7"/>
-           </svg>
-         </div>
-        <h3>Scale expert knowledge</h3>
-        <p>
-          The skill and judgment of top surgeons shouldn't be limited to one
-          operating room at a time. We're building tools that make expert-level
-          medical capability accessible far beyond the hospital walls.
-        </p>
-      </div>
-
-      <div class="card reveal">
-         <div class="approach-icon">
-           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round">
-             <path d="M12 2l7 3v5c0 4-3.5 7.5-7 9-3.5-1.5-7-5-7-9V5z"/>
-             <path d="M12 2l7 3v5c0 4-3.5 7.5-7 9" fill="#D4E4D2"/>
-             <polyline points="9 12 11 14 15 10"/>
-           </svg>
-         </div>
-        <h3>Human-in-the-loop quality</h3>
-        <p>
-          AI handles the repetitive, mundane work &mdash; image processing, pattern
-          recognition, preliminary analysis. Human experts focus on what matters:
-          making the right call for each patient.
-        </p>
-      </div>
-
-    </div>
-  </section>
-
-  <hr class="divider">
-
-  <!-- ======== Roadmap ======== -->
-  <section class="section bg--cream" id="roadmap">
-    <div class="reveal">
-      <p class="section-label">Our Roadmap</p>
-    </div>
-    <h2 class="reveal">Where we're headed</h2>
-    <div class="section-intro">
-      <p class="reveal">
-        Our product vision is ambitious, but we're sequencing carefully &mdash;
-        starting with what has the biggest near-term impact and building toward
-        longer-term research goals.
-      </p>
-    </div>
-    <div class="timeline stagger-children">
-
-      <div class="timeline-item reveal">
-        <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
-        <div class="timeline-content">
-          <p class="timeline-phase">Now</p>
-          <h3>Surgical training pipeline</h3>
-          <p>Automated video-to-simulation generation, post-operative care prediction tools, and patient education platforms.</p>
+        <div class="phone-show">
+          <div class="phone">
+            <div class="island"></div>
+            <div class="screen"><video id="appVideo" role="img" aria-label="Video of the TaskSight app. In a living room, it guides someone to an object and pauses when their hand is on it, then reads a parcel label aloud, scans two pages and reads them back." src="Assets/Video/tasksight.mp4" poster="Assets/Video/tasksight.jpg" width="560" height="1196" muted loop playsinline preload="none"></video><div class="glare"></div>
+              <button type="button" class="phone-play" id="appPlay" aria-label="Play video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+            </div>
+          </div>
+          <p class="phone-say" id="appSay" aria-hidden="true"></p>
         </div>
       </div>
+    </section>
 
-      <hr class="timeline-divider">
-
-      <div class="timeline-item reveal">
-        <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
-        <div class="timeline-content">
-          <p class="timeline-phase">Coming Soon</p>
-          <h3>Research &amp; Clinical Applications</h3>
-          <p>Alzheimer's early-detection research, diabetes imaging analysis, and physical rehabilitation tools powered by spatial computing.</p>
+    <section class="section" id="try" aria-labelledby="try-title">
+      <div class="demo" id="demo">
+        <div>
+          <h2 id="try-title">Try finding something without looking.</h2>
+          <fieldset class="demo-picker">
+            <legend>What are you looking for?</legend>
+            <label><input type="radio" name="target" value="cup" checked><span>Cup</span></label>
+            <label><input type="radio" name="target" value="glasses"><span>Glasses</span></label>
+            <label><input type="radio" name="target" value="backpack"><span>Backpack</span></label>
+            <label><input type="radio" name="target" value="switch panel"><span>Switch panel</span></label>
+          </fieldset>
+          <div class="demo-controls">
+            <button type="button" class="btn" id="demoStart">Start</button>
+            <button type="button" class="btn btn--line" id="demoLeft" disabled>← Turn left</button>
+            <button type="button" class="btn btn--line" id="demoForward" disabled>Step forward</button>
+            <button type="button" class="btn btn--line" id="demoRight" disabled>Turn right →</button>
+          </div>
+          <label class="demo-sound"><input type="checkbox" id="demoSound"> Speak the guidance aloud</label>
+          <div class="demo-done" id="demoDone" hidden>
+            <p>Found it. What would you want to find at home?</p>
+            <a class="btn" href="mailto:hello@zoistudio.tech?subject=What%20I%20would%20want%20to%20find">Tell me</a>
+          </div>
+          <p class="small">A simplified illustration, not the app itself. Arrow keys work too.</p>
+        </div>
+        <div class="phone">
+          <div class="island"></div>
+          <div class="screen demo-stage" id="demoStage">
+            <div class="demo-reticle" aria-hidden="true"></div>
+            <div class="demo-target" id="demoTarget" aria-hidden="true" hidden></div>
+            <p class="demo-say" id="demoSay" role="status" aria-live="polite">Press Start when you are ready.</p>
+          </div>
         </div>
       </div>
+    </section>
 
-      <hr class="timeline-divider">
+    <section class="section section--cream-deep" id="app" aria-labelledby="app-title">
+      <div class="center"><h2 id="app-title">For the small things that take a long time.</h2></div>
+      <div class="features">
+        <article>
+          <div class="stack" aria-hidden="true"><div class="tile tile--back"></div><div class="tile">“Glasses, a little to your left.”</div></div>
+          <h3>Find what you need</h3>
+          <p>Glasses, cups and bottles, bags, chairs, the toilet, kitchen appliances and switch panels. With LiDAR it guides you all the way; without, it points you roughly in the right direction.</p>
+        </article>
+        <article>
+          <div class="stack" aria-hidden="true"><div class="tile tile--back"></div><div class="tile">The letter on the table, read aloud.</div></div>
+          <h3>Read what’s in front of you</h3>
+          <p>Live Text for signs and labels. Scan Document to frame a page and hear it. Book mode for page after page.</p>
+        </article>
+        <article>
+          <div class="stack" aria-hidden="true"><div class="tile tile--back"></div><div class="tile">VoiceOver first.</div></div>
+          <h3>Made to be heard</h3>
+          <p>The app was redesigned around VoiceOver. Your camera is processed on your iPhone, not on a server.</p>
+        </article>
+      </div>
+    </section>
 
-      <div class="timeline-item reveal">
-        <div class="timeline-dot-wrap"><div class="timeline-dot empty"></div></div>
-        <div class="timeline-content">
-          <p class="timeline-phase">Vision</p>
-          <h3>Broader Clinical Impact</h3>
-          <p>Making healthcare more visual, more personal, and deeply grounded in real data at the beating heart of cutting edge technology and research.</p>
+    <section class="section section--muted" aria-labelledby="hard-title">
+      <div class="split">
+        <div>
+          <h2 id="hard-title">Near the mug isn’t holding the mug.</h2>
+        </div>
+        <div>
+          <p>To a phone’s depth sensor, a hovering hand and a gripping hand can look almost the same. My earlier method said “found” while the hand was still 5–25 cm short.</p>
+          <p>A newer one, using LiDAR, got 10 of 10 recorded runs right in offline replay. Those are the same recordings I used to design it, so it’s early, and it isn’t in the app yet.</p>
+          <p><a href="mailto:hello@zoistudio.tech?subject=How%20does%20it%20know%20I%20touched%20it?">Ask me how it works</a></p>
         </div>
       </div>
+    </section>
 
-    </div>
-  </section>
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="split" style="align-items:start">
+        <h2 id="faq-title">Questions people ask</h2>
+        <div class="faq">
+        <details><summary>Can I use it today?</summary><p>It’s early. Email me and tell me how you’d use it.</p></details>
+        <details><summary>Do I need an iPhone with LiDAR?</summary><p>No for reading. For finding objects, LiDAR guides you all the way to the object; other iPhones point you in its rough direction.</p></details>
+        <details><summary>Does my camera feed leave my phone?</summary><p>No. Processing happens on the iPhone.</p></details>
+        <details><summary>Does it replace a cane or a guide dog?</summary><p>No. It isn’t a mobility aid and shouldn’t be used as one.</p></details>
+        <details><summary>What are you working on next?</summary><p>Guiding your hand until you have the thing, warnings about obstacles while walking, and describing what you point at. All experiments for now.</p></details>
+        </div>
+      </div>
+    </section>
 
-  <hr class="divider">
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="center"><h2 id="contact-title">Come and tell me what’s hard.</h2><p>I’m Keshav. I build TaskSight, and I answer these myself.</p></div>
+      <ul class="paths">
+        <li><a href="mailto:hello@zoistudio.tech?subject=I%20want%20to%20try%20TaskSight"><strong>I’m blind or have low vision</strong><span>Try the app and tell me where it fails you.</span><span aria-hidden="true">→</span></a></li>
+        <li><a href="mailto:hello@zoistudio.tech?subject=I%20work%20with%20people%20with%20low%20vision"><strong>I support someone who is</strong><span>Clinicians, mobility trainers, family.</span><span aria-hidden="true">→</span></a></li>
+        <li><a href="mailto:hello@zoistudio.tech?subject=About%20ZoiStudio"><strong>I want to help build it</strong><span>Researchers, engineers, partners, investors.</span><span aria-hidden="true">→</span></a></li>
+      </ul>
+      <p class="email"><a href="mailto:hello@zoistudio.tech">hello@zoistudio.tech</a> · <a href="https://x.com/ItsKeshavRungta">@ItsKeshavRungta</a></p>
+    </section>
+  </main>
 
-  <!-- ======== Contact Section ======== -->
-  <section class="section bg--green contact" id="contact">
-    <div class="reveal">
-      <p class="section-label">Get In Touch</p>
-    </div>
-    <h2 class="reveal">Let's talk</h2>
-    <div class="section-intro">
-      <p class="reveal">
-        Whether you're a clinician, researcher, or fellow builder &mdash; we'd love to
-        connect. We're always open to conversations about healthcare, spatial
-        computing, or anything in between.
-      </p>
-    </div>
-    <a href="mailto:hello@zoistudio.tech" class="contact-email reveal">
-      hello@zoistudio.tech
+  <footer class="footer">
+    <a class="brand" href="https://www.rungta.com">
+      <img src="Assets/Images/RUNGTA%20GROUP%20LOGO_cream_dark_green.webp" alt="">
+      <span>A Rungta Group Venture</span>
     </a>
-  </section>
+    <p>© 2026 ZoiStudio. All rights reserved.</p>
+  </footer>
 
-  <!-- ======== Footer ======== -->
-   <footer class="footer">
-          <a href="https://www.rungta.com" class="rungta-brand">
-              <img src="Assets/Images/RUNGTA GROUP LOGO_cream_dark_green.webp" alt="Rungta Group Logo">
-              <p>A Rungta Group Venture</p>
-          </a>
-          <p>&copy; 2026 ZoiStudio. All rights reserved.</p>
-      </footer>
-
-
-  <script src="js/navigation.js"></script>
-     <script src="js/animations.js"></script>
-     <script src="js/canvas.js"></script>
-     <script src="js/timeline.js"></script>
+  <script>var canvasSize = { cloud: 1.35, dot: 1.5 };</script>
+  <script src="js/canvas.js"></script>
+  <script src="js/liquid-glass.js"></script>
+  <script src="js/app-captions.js"></script>
+  <script src="js/app-video.js"></script>
+  <script src="js/demo.js"></script>
 </body>
 </html>

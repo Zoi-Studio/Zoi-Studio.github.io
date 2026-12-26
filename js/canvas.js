@@ -13,7 +13,13 @@
    };
   var palette = Object.assign({}, defaults, typeof canvasPalette !== 'undefined' ? canvasPalette : {});
 
+  /* --- Canvas size --- */
+    /* Override the same way: canvasSize = { cloud, dot }, each a multiplier */
+  var size = Object.assign({ cloud: 1, dot: 1 }, typeof canvasSize !== 'undefined' ? canvasSize : {});
+
    /* --- Hero Canvas: Spatial Point Cloud Animation --- */
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   var canvasWrap = document.querySelector('.hero-canvas-wrap');
   if (canvasWrap) {
     var canvas = canvasWrap.querySelector('canvas');
@@ -23,6 +29,10 @@
       var points = [];
       var mouseX = 0, mouseY = 0;
 
+      var phone = document.querySelector('.hero .phone');
+      var TILT = 5;                // most the phone turns towards the pointer, degrees
+      var tiltX = 0, tiltY = 0;
+
       function hexToRgba(hex, alpha) {
         /* Returns "rgba(r, g, b, a)" — comma-separated, works in every browser */
         return 'rgba(' +
@@ -31,24 +41,43 @@
           parseInt(hex.slice(5, 7), 16) + ', ' + alpha + ')';
        }
 
+      var MAX_POINTS = 250;
+      var EASE_MS = 140;           // how quickly the cloud settles after a resize
+      var view = null;             // the layout on screen, easing towards the measured one
+      var stale = true;            // the canvas needs measuring again
+      var lastT = 0;
+
       function resize() {
         var wrap = canvas.parentElement;
+        var dpr = window.devicePixelRatio || 1;
         width = wrap.offsetWidth;
         height = wrap.offsetHeight;
-        canvas.width = width * (window.devicePixelRatio || 1);
-        canvas.height = height * (window.devicePixelRatio || 1);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
         canvas.style.width = width + 'px';
         canvas.style.height = height + 'px';
-        ctx.scale(
-          window.devicePixelRatio || 1,
-          window.devicePixelRatio || 1
-         );
+        ctx.scale(dpr, dpr);
        }
 
+      /* Ease the cloud's centre, scale and point count towards the current canvas size */
+      function easeView(dt) {
+        var target = {
+          cx: width / 2,
+          cy: height / 2,
+          scale: Math.min(width, height) * 0.35 * size.cloud,
+          count: Math.min(Math.floor((width * height) / 5000), MAX_POINTS)
+         };
+        if (!view || still) {
+          view = target;
+          return;
+         }
+        var k = 1 - Math.exp(-dt / EASE_MS);
+        for (var key in target) view[key] += (target[key] - view[key]) * k;
+       }
+
+      /* Made once, so a resize keeps the same cloud; view.count sets how many show */
       function initPoints() {
-        points = [];
-        var count = Math.min(Math.floor((width * height) / 5000), 250);
-        for (var i = 0; i < count; i++) {
+        for (var i = 0; i < MAX_POINTS; i++) {
            /* Distribute in a soft sphere / organic cluster */
           var theta = Math.random() * Math.PI * 2;
           var phi = Math.acos(2 * Math.random() - 1);
@@ -57,7 +86,7 @@
             baseX: r * Math.sin(phi) * Math.cos(theta),
             baseY: r * Math.sin(phi) * Math.sin(theta),
             baseZ: r * Math.cos(phi),
-            radius: 1.2 + Math.random() * 2.5,
+            radius: (1.2 + Math.random() * 2.5) * size.dot,
             opacity: 0.15 + Math.random() * 0.45,
             speed: 0.2 + Math.random() * 0.6,
             phase: Math.random() * Math.PI * 2,
@@ -65,20 +94,44 @@
          }
        }
 
+      /* Turn the phone a little towards the pointer; the CSS moves its sheen to match */
+      function tiltPhone() {
+        var toX = mouseX ? Math.max(-1, Math.min(1, mouseX / width - 0.75)) : 0;
+        var toY = mouseY ? Math.max(-1, Math.min(1, mouseY / height - 0.5)) : 0;
+        if (Math.abs(toX - tiltX) + Math.abs(toY - tiltY) < 0.001) return;
+        tiltX += (toX - tiltX) * 0.06;
+        tiltY += (toY - tiltY) * 0.06;
+        phone.style.setProperty('--turn', (tiltX * TILT).toFixed(2) + 'deg');
+        phone.style.setProperty('--nod', (-tiltY * TILT).toFixed(2) + 'deg');
+        phone.style.setProperty('--glint', (tiltX * 60).toFixed(1) + 'px');
+       }
+
       function draw(t) {
+        /* Resizing wipes the canvas, so do it here, right before repainting */
+        if (stale) {
+          stale = false;
+          resize();
+         }
+        easeView(Math.max(0, t - lastT));
+        lastT = t;
+
         ctx.clearRect(0, 0, width, height);
 
-        var cx = width / 2;
-        var cy = height / 2;
-        var scale = Math.min(width, height) * 0.35;
+        var cx = view.cx;
+        var cy = view.cy;
+        var scale = view.scale;
         var rotY = t * 0.00018;
         var rotX = 0.3 + Math.sin(t * 0.00012) * 0.15;
 
          /* Mouse influence (subtle) */
-        var mx = (mouseX / width - 0.5) * 0.3;
-        var my = (mouseY / height - 0.5) * 0.3;
+        var mx = (mouseX / (width || 1) - 0.5) * 0.3;
+        var my = (mouseY / (height || 1) - 0.5) * 0.3;
 
-        points.forEach(function(p) {
+        points.forEach(function(p, i) {
+           /* Points past the count fade out rather than vanish */
+          var shown = Math.min(1, view.count - i);
+          if (shown <= 0) return;
+
            /* Rotate around Y axis */
           var cosY = Math.cos(rotY);
           var sinY = Math.sin(rotY);
@@ -110,7 +163,7 @@
           var finalY = py + parallaxY * 0.15;
 
            /* Depth-based opacity */
-          var depthOpacity = Math.max(0, p.opacity * perspective);
+          var depthOpacity = Math.max(0, p.opacity * perspective) * shown;
 
            /* Draw soft translucent sphere */
           ctx.beginPath();
@@ -135,18 +188,19 @@
            /* Subtle connection lines for nearby points */
           if (z2 > -0.3) {
             ctx.beginPath();
-            ctx.arc(finalX, finalY, 1, 0, Math.PI * 2);
+            ctx.arc(finalX, finalY, size.dot, 0, Math.PI * 2);
             ctx.fillStyle = hexToRgba(palette.dark, depthOpacity * 0.5);
             ctx.fill();
            }
          });
 
-        requestAnimationFrame(draw);
+        if (phone && !still) tiltPhone();
+        if (!still) requestAnimationFrame(draw);
        }
 
       window.addEventListener('resize', function() {
-        resize();
-        initPoints();
+        stale = true;
+        if (still) draw(lastT);
        });
 
       window.addEventListener('mousemove', function(e) {
@@ -154,7 +208,6 @@
         mouseY = e.clientY;
        }, { passive: true });
 
-      resize();
       initPoints();
       requestAnimationFrame(draw);
      }
