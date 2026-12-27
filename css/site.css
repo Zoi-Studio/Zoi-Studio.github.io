@@ -198,7 +198,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .demo-say { position: absolute; inset: auto 14px 18px; min-height: 5.2rem; display: flex; align-items: center; padding: 1rem 1.1rem; border-radius: 22px; background: rgba(253, 249, 243, 0.9); color: var(--deep); font-family: var(--sans); font-size: 1.15rem; line-height: 1.3; }
 
 /* Feature columns with tilted glass cards */
-.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-top: 4.5rem; text-align: center; }
+.features { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-top: 4.5rem; text-align: center; }
 .stack { position: relative; height: 230px; margin-bottom: 2rem; }
 .tile { position: absolute; left: 50%; top: 10px; width: 170px; height: 205px; margin-left: -85px; display: flex; flex-direction: column; padding: 2rem 1.2rem 0; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass); box-shadow: var(--shadow); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); font-family: var(--sans); font-size: 1.15rem; line-height: 1.35; transition: transform .35s; }
 /* A round button like those on the app's dial, in the site's green. The inset shadows draw a cream ring just inside its edge. */
@@ -216,7 +216,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .tile-icon--voiceover .waves { stroke-width: 1.4; }
 /* Centred in the space between the icon and the card's bottom edge */
 .tile span { margin-block: auto; }
-.tile--back { background: var(--pale-deep); }
+.tile--back { background: var(--cream); }
 
 /* The front cards are clear glass: a light frost, so what is behind stays recognisable, and in Chromium
    a rim that bends it (the filter is made by js/liquid-glass.js). */
@@ -233,15 +233,14 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .stack--live.is-aligned .tile, .stack--live.is-aligned .tile:not(.tile--back) { transform: none; }
 .stack--live.is-aligned .tile:not(.tile--back) { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(0) saturate(100%); -webkit-backdrop-filter: blur(0) saturate(100%); }
 .stack--live .tile span, .stack--live:has(.letter) .tile-icon { transition: opacity .2s; }
-/* The words give way to what is on the back card; while that is empty (VoiceOver, for now) they stay */
+/* The words give way to what is on the back card; where that is empty (VoiceOver) they stay, and say the title of the card in focus */
 .stack--live.is-aligned .tile--back:not(:empty) + .tile span, .stack--live.is-aligned:has(.letter) .tile-icon { opacity: 0; }
-/* Cream, like the letter, with a green tint in the lenses so they stand out from it */
-.tile--back:has(.glasses) { background: var(--cream); }
+/* A green tint in the lenses, so they stand out from the cream card */
 .glasses { width: 88px; margin: 69px auto 0; fill: none; stroke: var(--deep); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .glasses .lens { fill: var(--pale); }
 .glasses .glint { stroke: #fff; stroke-width: 2.5; }
 /* The letter: its heading, then ruled lines standing in for the text */
-.stack .letter { padding: 1.1rem 1rem 0; background: var(--cream); color: var(--muted); font-family: Georgia, "Times New Roman", serif; font-size: 0.42rem; line-height: 1.3; text-align: left; }
+.stack .letter { padding: 1.1rem 1rem 0; color: var(--muted); font-family: Georgia, "Times New Roman", serif; font-size: 0.42rem; line-height: 1.3; text-align: left; }
 .letter b { font-size: 0.54rem; font-weight: 400; line-height: 1.15; }
 .letter small { margin: 0.3rem 0 0.6rem; font-size: inherit; }
 .letter p { margin-bottom: 0.2rem; }
@@ -249,6 +248,10 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .letter i:nth-of-type(4n) { width: 60%; }
 .letter-quote { position: absolute; left: 50%; bottom: 30px; width: 146px; margin-left: -73px; padding: 0.5rem 0.6rem; border-radius: 10px; background: var(--pale); color: var(--dark); box-shadow: 0 3px 10px rgba(27, 58, 39, 0.1); font-size: 0.72rem; line-height: 1.4; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .3s; }
 .is-aligned .letter-quote { opacity: 1; transform: none; transition-delay: .25s; }
+/* VoiceOver's focus box, which js/feature-cards.js moves from card to card. It jumps, with just enough glide for the eye to follow. */
+.vo-focus { position: absolute; margin: -14px; box-sizing: content-box; padding: 11px; border: 3px solid var(--cream); border-radius: 28px; filter: drop-shadow(0 1px 1.5px rgba(45, 91, 61, 0.45)) drop-shadow(0 6px 12px rgba(45, 91, 61, 0.3)); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.vo-focus.is-on { opacity: 1; transition: opacity .15s, left .12s ease-out, top .12s ease-out, width .12s ease-out, height .12s ease-out; }
+@media (forced-colors: active) { .vo-focus { outline: 3px solid Highlight; } }
 .confetti { position: absolute; left: 50%; top: 110px; width: 7px; height: 7px; margin-left: -3px; }
 
 /* Big figure */

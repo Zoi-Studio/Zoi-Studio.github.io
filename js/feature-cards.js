@@ -1,12 +1,15 @@
 /* The feature cards. Pointing at a stack (or tapping it) lines its two cards up, and
  * the front one clears so the back one shows through: the glasses are found, to a little confetti,
- * or the letter is read. The VoiceOver stack only lines up for now. The movement itself is in css/site.css, under .is-aligned. */
+ * or the letter is read. The VoiceOver stack shows VoiceOver reading the page: its focus box starts there, jumps back
+ * along the cards, setting each one off as it lands, and returns, while the stack says each one's title. The movement itself is in css/site.css, under .is-aligned. */
 (function () {
   'use strict';
 
   var LINED_UP = 320;                        // how long the cards take to meet, ms
+  var READING = 800;                         // how long VoiceOver stays on each card, ms
   var PIECES = 26;
   var COLORS = ['#2D5B3D', '#7A9E76', '#A8C4A0', '#FDF9F3', '#E3B94F'];
+  var aligners = new Map();                  // each stack's align function, so VoiceOver can set the others off
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function celebrate(stack) {
@@ -29,15 +32,71 @@
     }
   }
 
+  // Returns a function that starts the read-through (true) or puts everything back (false)
+  function voiceOver(stack) {
+    var own = stack.closest('article');
+    var features = own.parentNode;
+    // This card, the others from right to left, then this one again
+    var others = Array.from(features.querySelectorAll('article')).filter(function (card) { return card !== own; }).reverse();
+    var cards = [own].concat(others, own);
+    var words = stack.querySelector('.tile span');
+    var resting = words.textContent;
+    var box = document.createElement('div');
+    var visiting;                            // the other stack in focus, if any
+    var timer;
+    box.className = 'vo-focus';
+    box.setAttribute('aria-hidden', 'true');
+    features.appendChild(box);
+
+    function visit(next) {
+      if (visiting) aligners.get(visiting)(false);
+      visiting = next;
+      if (visiting) aligners.get(visiting)(true);
+    }
+
+    function read(i) {
+      var card = cards[i];
+      var there = card.querySelector('.stack');
+      var tile = there.querySelector('.tile');
+      // Where the tiles lie once lined up: offsets ignore their tilt, so the box is the same size on every card
+      box.style.left = there.offsetLeft + tile.offsetLeft + 'px';
+      box.style.top = there.offsetTop + tile.offsetTop + 'px';
+      box.style.width = tile.offsetWidth + 'px';
+      box.style.height = tile.offsetHeight + 'px';
+      visit(there === stack ? null : there);
+      words.textContent = card.querySelector('h3').textContent;
+      if (i === 0) {
+        box.getBoundingClientRect();         // settle on the first card before the glide is switched on
+        box.classList.add('is-on');
+      }
+      if (i < cards.length - 1) timer = setTimeout(read, READING, i + 1);
+    }
+
+    return function (on) {
+      clearTimeout(timer);
+      if (on) {
+        timer = setTimeout(read, 150, 0);
+      } else {
+        visit(null);
+        box.classList.remove('is-on');
+        words.textContent = resting;
+      }
+    };
+  }
+
   document.querySelectorAll('.stack--live').forEach(function (stack) {
     var timer;
+    var speak = stack.hasAttribute('data-voiceover') && voiceOver(stack);
 
     function align(on) {
       if (on === stack.classList.contains('is-aligned')) return;
       stack.classList.toggle('is-aligned', on);
       clearTimeout(timer);
       if (on && stack.hasAttribute('data-confetti')) timer = setTimeout(celebrate, LINED_UP, stack);
+      if (speak) speak(on);
     }
+
+    aligners.set(stack, align);
 
     stack.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') align(true); });
     stack.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') align(false); });
