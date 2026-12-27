@@ -212,7 +212,7 @@
       root.classList.toggle('nav-folded', folded); // hides the links, so focus must move on
       if (folded && focused) menu.focus({ preventScroll: true, focusVisible: ring });
       if (!folded && document.activeElement === home) {
-        links[0].focus({ preventScroll: true, focusVisible: home.matches(':focus-visible') });
+        targets[0].focus({ preventScroll: true, focusVisible: home.matches(':focus-visible') });
       }
     }
 
@@ -272,8 +272,7 @@
     return { x: bar.left + r.left - n.left + r.width / 2, y: bar.top + r.top - n.top + r.height / 2 };
   }
   function aim(t, atX) {
-    // On phones the logo is not in the bar: at the top of the page the pill shrinks away.
-    var c = centre(t.offsetWidth ? t : links[0]);
+    var c = centre(t);
     x.to = atX === undefined ? c.x : atX;
     y.to = c.y;
     wide.to = t.offsetWidth;
@@ -283,7 +282,6 @@
   function nearest(px, py) {
     var best = null, bestD = Infinity;
     targets.forEach(function (t) {
-      if (!t.offsetWidth) return; // the logo, on phones
       var r = t.getBoundingClientRect();
       var dy = py < r.top ? r.top - py : py > r.bottom ? py - r.bottom : 0;
       var dx = px < r.left ? r.left - px : px > r.right ? px - r.right : 0; // tabs differ in width
@@ -402,8 +400,7 @@
     fold.to = 0;
     following = false;
     root.classList.remove('nav-folded');
-    var t = currentItem();
-    (t.offsetWidth ? t : links[0]).focus({ preventScroll: true, focusVisible: menu.matches(':focus-visible') });
+    currentItem().focus({ preventScroll: true, focusVisible: menu.matches(':focus-visible') });
     wake();
   });
 

@@ -48,8 +48,6 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .nav a:focus-visible { outline: 2px solid var(--label); outline-offset: -4px; }
 .nav-init .nav a, .nav-init .nav-pill { transition: none; }
 .logo { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.03em; }
-/* On phones the name leaves the bar and sits above the page's heading, scrolling with it. */
-.page-logo { display: none; }
 .has-glass-nav .nav { background: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
 .has-glass-nav header.nav > a, .has-glass-nav header.nav > nav > a { color: transparent; }
 .has-glass-nav .nav-base a { color: var(--label) !important; }
@@ -94,6 +92,41 @@ a { color: inherit; text-underline-offset: 0.2em; }
 @media (forced-colors: active) {
   .nav-base, .nav-tint, .nav-lens { display: none; }
   .has-glass-nav header.nav a { color: LinkText !important; }
+}
+
+/* Rail: a timeline of the home page's sections down the left edge. The line fills as the page
+   scrolls, reaching each dot as its section comes into view (js/scroll-rail.js).
+   Where the page's margin is too narrow for the names, they show as chips beside the dots:
+   all of them on hover, the current one while scrolling. */
+.rail { position: fixed; z-index: 9; left: 0; top: 50%; transform: translateY(-50%); color: var(--deep); font-size: 0.85rem; line-height: 1.3; }
+.rail ol { position: relative; list-style: none; }
+.rail ol::before, .rail-fill { content: ""; position: absolute; top: 0; bottom: 0; left: 11px; width: 2px; border-radius: 2px; background: rgba(45, 91, 61, 0.2); }
+.rail-fill { background: var(--dark); transform: scaleY(0); transform-origin: 0 0; }
+.rail a { position: relative; z-index: 1; display: flex; align-items: center; width: 28px; height: 60px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.rail a::before { content: ""; box-sizing: border-box; flex: none; width: 10px; height: 10px; margin-left: 7px; border: 2px solid var(--muted); border-radius: 50%; background: var(--cream); transition: transform .3s, background-color .3s, border-color .3s; }
+.rail a:is(.is-passed, [aria-current])::before { border-color: var(--dark); background: var(--dark); }
+.rail a[aria-current]::before { transform: scale(1.4); }
+.rail a:focus-visible { outline-offset: -3px; border-radius: 8px; }
+.rail span { white-space: nowrap; transition: opacity .25s, transform .25s; }
+.rail a[aria-current] span { font-weight: 600; }
+@media (max-width: 1419.98px) {
+  .rail span { position: absolute; left: 30px; padding: 0.4rem 0.8rem; border-radius: 999px; background: var(--cream); box-shadow: 0 0 0 0.5px rgba(27, 58, 39, 0.14), 0 6px 18px -6px rgba(27, 58, 39, 0.35); opacity: 0; transform: translateX(-6px); pointer-events: none; }
+  .rail.is-scrolling a[aria-current] span, .rail a:focus-visible span { opacity: 1; transform: none; }
+}
+/* Room for the dots beside the text; phones have none to spare */
+@media (min-width: 600.02px) { .rail ~ main { --side: max(3rem, (100% - 1120px) / 2); } }
+@media (max-width: 1419.98px) and (hover: hover) {
+  .rail:hover span { opacity: 1; transform: none; pointer-events: auto; }
+}
+@media (min-width: 1420px) {
+  .rail { left: 14px; }
+  .rail a { width: auto; gap: 0.8rem; padding-right: 0.5rem; }
+  .rail a:not([aria-current], :hover) span { opacity: 0.75; }
+}
+@media (forced-colors: active) {
+  .rail ol::before, .rail a::before { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
+  .rail ol::before { background: GrayText; }
+  .rail-fill, .rail a:is(.is-passed, [aria-current])::before { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }
 }
 
 /* Buttons */
@@ -274,7 +307,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 
 /* Contact */
 .contact-cards { list-style: none; }
-.contact-cards a { display: block; border-radius: 18px; text-decoration: none; }
+.features a { display: block; border-radius: 18px; text-decoration: none; }
 .contact-cards .tile--back { padding: 0; }
 /* An open envelope. Once the cards have met, a letter appears above it and slides in, behind the pocket; the flap stays up. */
 .envelope { width: 56px; margin: auto; overflow: visible; fill: var(--pale); stroke: var(--deep); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -349,17 +382,11 @@ a { color: inherit; text-underline-offset: 0.2em; }
   .team-grid .team-card { padding: 1.6rem 0.8rem; }
   .team-card--founder { padding-inline: 1.5rem; }
   .section--first { padding-top: 10rem; }
-  .nav { --tab-pad: min(1.25rem, 2.8vw); }
-  .nav nav { font-size: clamp(0.6rem, 2.95vw, 0.86rem); }
+  .nav { --tab-pad: min(1.25rem, 3.2vw); }
+  .nav .logo, .nav nav { font-size: clamp(0.7rem, 3.6vw, 0.92rem); }
   .footer { flex-direction: column; gap: 1.2rem; text-align: center; }
 }
-/* Phones: the bar is one line of links */
 @media (max-width: 600px) {
-  .nav .logo { display: none; }
-  .page-logo { display: block; width: fit-content; margin: 0 0 1.2rem; font-family: var(--sans); font-size: 1.5rem; line-height: 1.2; -webkit-user-select: none; user-select: none; }
-  .hero .page-logo { margin-inline: auto; }
-  /* The landing hero's name: regular weight, with the headline's shadows at a falloff sized for it. */
-  .hero-inner .page-logo { font-weight: 400; text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4), 0 4px 10px rgba(45, 91, 61, 0.18), 0 12px 30px rgba(45, 91, 61, 0.22); }
   .hero, .section--first { padding-top: 7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
