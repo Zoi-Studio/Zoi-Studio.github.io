@@ -98,31 +98,43 @@
         <p class="section-label">Get In Touch</p>
         <h2 id="contact-title">Tell us how we can help</h2>
       </div>
-      <!-- The same stacks as in the TaskSight section; the envelope on the back card says that each one opens an email -->
+      <!-- The same stacks as in the TaskSight section; the envelope on the back card says that each one is a way to write to us. Each opens its form at the end of the page -->
       <ul class="features contact-cards">
-        <li><a href="mailto:hello@zoistudio.tech?subject=I%20want%20to%20try%20TaskSight" aria-labelledby="try-title try-text">
+        <li><a data-ask="ask" href="mailto:hello@zoistudio.tech?subject=I%20want%20to%20try%20TaskSight" aria-labelledby="try-title try-text">
           <div class="stack stack--live">
-            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104"><path class="inside" d="M2 42 39 9a8 8 0 0 1 10 0L86 42V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7Z"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M2 42 39 71a8 8 0 0 0 10 0L86 42V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7Z"/></svg></div>
+            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104"><rect class="inside" x="2" y="42" width="84" height="60" rx="7"/><path class="flap" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M4.05 44.05 39 71a8 8 0 0 0 10 0L83.95 44.05A7 7 0 0 1 86 49V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V49A7 7 0 0 1 4.05 44.05Z"/><path class="flap flap--shut" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/></svg></div>
             <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/></svg><span id="try-text">Try the app and tell me where it fails you.</span></div>
           </div>
           <h3 id="try-title">I’m blind or have low vision</h3>
-        </a></li>
-        <li><a href="mailto:hello@zoistudio.tech?subject=I%20work%20with%20people%20with%20low%20vision" aria-labelledby="support-title support-text">
+        </a>
+          <p class="ask-status" role="status"></p>
+          <p class="ask-after" hidden>No email opened? <a href="mailto:hello@zoistudio.tech">Open it again</a> or <button type="button">copy my answers</button>.</p>
+        </li>
+        <li><a data-ask="care" href="mailto:hello@zoistudio.tech?subject=I%20support%20someone%20with%20low%20vision" aria-labelledby="support-title support-text">
           <div class="stack stack--live">
-            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104"><path class="inside" d="M2 42 39 9a8 8 0 0 1 10 0L86 42V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7Z"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M2 42 39 71a8 8 0 0 0 10 0L86 42V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7Z"/></svg></div>
+            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104"><rect class="inside" x="2" y="42" width="84" height="60" rx="7"/><path class="flap" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M4.05 44.05 39 71a8 8 0 0 0 10 0L83.95 44.05A7 7 0 0 1 86 49V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V49A7 7 0 0 1 4.05 44.05Z"/><path class="flap flap--shut" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/></svg></div>
             <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.3a5 5 0 0 1 3.5 4.7v1"/></svg><span id="support-text">Clinicians, mobility trainers, family.</span></div>
           </div>
           <h3 id="support-title">I support someone who is</h3>
-        </a></li>
-        <li><a href="mailto:recruiting@zoistudio.tech?subject=About%20ZoiStudio" aria-labelledby="build-title build-text">
+        </a>
+          <p class="ask-status" role="status"></p>
+          <p class="ask-after" hidden>No email opened? <a href="mailto:hello@zoistudio.tech">Open it again</a> or <button type="button">copy my answers</button>.</p>
+        </li>
+        <li id="join"><a data-ask="build" href="mailto:recruiting@zoistudio.tech?subject=About%20ZoiStudio" aria-labelledby="build-title build-text">
           <div class="stack stack--live">
-            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104"><path class="inside" d="M2 42 39 9a8 8 0 0 1 10 0L86 42V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7Z"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M2 42 39 71a8 8 0 0 0 10 0L86 42V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7Z"/></svg></div>
+            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104"><rect class="inside" x="2" y="42" width="84" height="60" rx="7"/><path class="flap" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M4.05 44.05 39 71a8 8 0 0 0 10 0L83.95 44.05A7 7 0 0 1 86 49V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V49A7 7 0 0 1 4.05 44.05Z"/><path class="flap flap--shut" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/></svg></div>
             <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg><span id="build-text">Researchers, engineers, partners, investors.</span></div>
           </div>
           <h3 id="build-title">I want to help build it</h3>
-        </a></li>
+        </a>
+          <p class="ask-status" role="status"></p>
+          <p class="ask-after" hidden>No email opened? <a href="mailto:recruiting@zoistudio.tech">Open it again</a> or <button type="button">copy my answers</button>.</p>
+        </li>
       </ul>
-      <p class="email"><a href="mailto:hello@zoistudio.tech">hello@zoistudio.tech</a> · <a href="https://x.com/ItsKeshavRungta">@ItsKeshavRungta</a></p>
+      <div class="contact-links">
+        <a class="hero-btn" href="mailto:hello@zoistudio.tech"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 7.4 5.6a2.7 2.7 0 0 0 3.2 0L21 7"/></g></svg>hello@zoistudio.tech</a>
+        <a class="hero-btn" href="https://x.com/ItsKeshavRungta" aria-label="@ItsKeshavRungta on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>@ItsKeshavRungta</a>
+      </div>
     </section>
   </main>
 
@@ -134,12 +146,315 @@
     <p>© 2026 ZoiStudio. All rights reserved.</p>
   </footer>
 
+  <!-- Opened by the first card in Get In Touch; js/ask-form.js moves it and turns the answers into an email. The second card has its own below -->
+  <dialog class="ask" id="ask" aria-labelledby="ask-title">
+    <div class="ask-glass"></div>
+    <div class="ask-sheet">
+      <button type="button" class="ask-close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="ask-scroll">
+        <form novalidate>
+          <h2 id="ask-title" tabindex="-1" autofocus>Tell us about your day</h2>
+          <p>Your answers shape what we build next. Only your name, your email and the last question are required.</p>
+
+          <h3>About you</h3>
+          <div class="ask-field">
+            <label for="ask-name">Your name (required)</label>
+            <input id="ask-name" name="name" type="text" autocomplete="name" required aria-describedby="ask-name-error">
+            <p class="ask-error" id="ask-name-error" hidden>Enter your name.</p>
+          </div>
+          <div class="ask-field">
+            <label for="ask-email">Your email (required)</label>
+            <input id="ask-email" name="email" type="email" autocomplete="email" required aria-describedby="ask-email-error">
+            <p class="ask-error" id="ask-email-error" hidden>Enter a full email address, like name@example.com.</p>
+          </div>
+          <div class="ask-field">
+            <label for="ask-condition">Which condition affects your sight the most?</label>
+            <select id="ask-condition" name="condition">
+              <option value="">Choose one</option>
+              <option>Macular degeneration</option>
+              <option>Glaucoma</option>
+              <option>Diabetic retinopathy</option>
+              <option>Cataracts</option>
+              <option>Retinitis pigmentosa</option>
+              <option>Stargardt disease</option>
+              <option>Optic nerve damage or optic neuropathy</option>
+              <option>Retinal detachment</option>
+              <option>Retinopathy of prematurity</option>
+              <option>Cerebral visual impairment (CVI)</option>
+              <option>Sight loss after a stroke or brain injury</option>
+              <option>Albinism</option>
+              <option>Nystagmus</option>
+              <option>Blind since birth</option>
+              <option>Low vision, cause not known</option>
+              <option>More than one of these</option>
+              <option>Something else</option>
+              <option>I’d rather not say</option>
+            </select>
+          </div>
+          <div class="ask-field" id="ask-other" hidden>
+            <label for="ask-detail">Tell us which</label>
+            <input id="ask-detail" name="condition_detail" type="text">
+          </div>
+
+          <h3>Your day</h3>
+          <div class="ask-field">
+            <label for="ask-difficult">What is difficult to do because of your sight?</label>
+            <p class="ask-hint" id="ask-difficult-hint">At home or outside. For example, finding something you put down, reading your post, or shopping.</p>
+            <textarea id="ask-difficult" name="difficult" rows="3" aria-describedby="ask-difficult-hint"></textarea>
+          </div>
+          <div class="ask-field">
+            <label for="ask-manage">How do you manage those things now?</label>
+            <p class="ask-hint" id="ask-manage-hint">Any apps, tools, people or tricks you rely on.</p>
+            <textarea id="ask-manage" name="manage" rows="3" aria-describedby="ask-manage-hint"></textarea>
+          </div>
+          <div class="ask-field">
+            <label for="ask-short">Where does that fall short?</label>
+            <p class="ask-hint" id="ask-short-hint">What goes wrong or gets annoying, and what you wish it did instead.</p>
+            <textarea id="ask-short" name="short" rows="3" aria-describedby="ask-short-hint"></textarea>
+          </div>
+          <div class="ask-field">
+            <label for="ask-wish">What do you want to do that nothing helps you with yet?</label>
+            <p class="ask-hint" id="ask-wish-hint">Big or small.</p>
+            <textarea id="ask-wish" name="wish" rows="3" aria-describedby="ask-wish-hint"></textarea>
+          </div>
+
+          <h3>Trying TaskSight</h3>
+          <fieldset class="ask-field">
+            <legend>Would you try the app and fill in a short feedback form once a week?</legend>
+            <label class="ask-choice"><input type="radio" name="try" value="Yes"><span>Yes</span></label>
+            <label class="ask-choice"><input type="radio" name="try" value="Maybe, wants to know more"><span>Maybe, tell me more first</span></label>
+            <label class="ask-choice"><input type="radio" name="try" value="No"><span>No</span></label>
+          </fieldset>
+          <fieldset class="ask-field">
+            <legend>Do you have an iPhone with LiDAR?</legend>
+            <label class="ask-choice"><input type="radio" name="iphone" value="Yes"><span>Yes. It’s a Pro or Pro Max, iPhone 12 or later</span></label>
+            <label class="ask-choice"><input type="radio" name="iphone" value="No, a different iPhone"><span>No, I have a different iPhone</span></label>
+            <label class="ask-choice"><input type="radio" name="iphone" value="No iPhone"><span>I don’t have an iPhone</span></label>
+            <label class="ask-choice"><input type="radio" name="iphone" value="Not sure"><span>I’m not sure</span></label>
+          </fieldset>
+
+          <h3>Your permission</h3>
+          <fieldset class="ask-field">
+            <legend>May we keep your answers? (required)</legend>
+            <label class="ask-choice"><input type="radio" name="keep" value="Yes" aria-describedby="ask-keep-error" required><span>Yes. Keep them for ZoiStudio’s own research and product development</span></label>
+            <label class="ask-choice"><input type="radio" name="keep" value="No, delete within a week" aria-describedby="ask-keep-error" required><span>No. Delete everything I’ve sent, including my name and email, within a week</span></label>
+            <p class="ask-error" id="ask-keep-error" hidden>Choose yes or no.</p>
+          </fieldset>
+
+          <button type="submit" class="ask-send">Put my answers in an email</button>
+          <p class="small">This opens your email app with everything filled in. Nothing reaches us until you press send there.</p>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- The same questions for the second card, asked of someone who supports a blind or low vision person. Keep the field names the same as above -->
+  <dialog class="ask" id="care" aria-labelledby="care-title">
+    <div class="ask-glass"></div>
+    <div class="ask-sheet">
+      <button type="button" class="ask-close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="ask-scroll">
+        <form novalidate>
+          <h2 id="care-title" tabindex="-1" autofocus>Tell us about the person you support</h2>
+          <p>Your answers shape what we build next. Only your name, your email and the last question are required. If you support more than one person, tell us what comes up most often. Please leave out their names.</p>
+
+          <h3>About you</h3>
+          <div class="ask-field">
+            <label for="care-name">Your name (required)</label>
+            <input id="care-name" name="name" type="text" autocomplete="name" required aria-describedby="care-name-error">
+            <p class="ask-error" id="care-name-error" hidden>Enter your name.</p>
+          </div>
+          <div class="ask-field">
+            <label for="care-email">Your email (required)</label>
+            <input id="care-email" name="email" type="email" autocomplete="email" required aria-describedby="care-email-error">
+            <p class="ask-error" id="care-email-error" hidden>Enter a full email address, like name@example.com.</p>
+          </div>
+          <div class="ask-field">
+            <label for="care-condition">Which condition affects their sight the most?</label>
+            <select id="care-condition" name="condition">
+              <option value="">Choose one</option>
+              <option>Macular degeneration</option>
+              <option>Glaucoma</option>
+              <option>Diabetic retinopathy</option>
+              <option>Cataracts</option>
+              <option>Retinitis pigmentosa</option>
+              <option>Stargardt disease</option>
+              <option>Optic nerve damage or optic neuropathy</option>
+              <option>Retinal detachment</option>
+              <option>Retinopathy of prematurity</option>
+              <option>Cerebral visual impairment (CVI)</option>
+              <option>Sight loss after a stroke or brain injury</option>
+              <option>Albinism</option>
+              <option>Nystagmus</option>
+              <option>Blind since birth</option>
+              <option>Low vision, cause not known</option>
+              <option>More than one of these</option>
+              <option>Something else</option>
+              <option>I’m not sure</option>
+              <option>I’d rather not say</option>
+            </select>
+          </div>
+          <div class="ask-field" id="care-other" hidden>
+            <label for="care-detail">Tell us which</label>
+            <input id="care-detail" name="condition_detail" type="text">
+          </div>
+
+          <h3>Their day</h3>
+          <div class="ask-field">
+            <label for="care-difficult">What is difficult for them to do because of their sight?</label>
+            <p class="ask-hint" id="care-difficult-hint">At home or outside. For example, finding something they put down, reading their post, or shopping.</p>
+            <textarea id="care-difficult" name="difficult" rows="3" aria-describedby="care-difficult-hint"></textarea>
+          </div>
+          <div class="ask-field">
+            <label for="care-manage">How do they manage those things now?</label>
+            <p class="ask-hint" id="care-manage-hint">Any apps, tools, people or tricks they rely on, including what you do to help.</p>
+            <textarea id="care-manage" name="manage" rows="3" aria-describedby="care-manage-hint"></textarea>
+          </div>
+          <div class="ask-field">
+            <label for="care-short">Where does that fall short?</label>
+            <p class="ask-hint" id="care-short-hint">What goes wrong or gets annoying, for them or for you, and what you wish happened instead.</p>
+            <textarea id="care-short" name="short" rows="3" aria-describedby="care-short-hint"></textarea>
+          </div>
+          <div class="ask-field">
+            <label for="care-wish">What do they want to do that nothing helps them with yet?</label>
+            <p class="ask-hint" id="care-wish-hint">Big or small.</p>
+            <textarea id="care-wish" name="wish" rows="3" aria-describedby="care-wish-hint"></textarea>
+          </div>
+
+          <h3>Trying TaskSight</h3>
+          <fieldset class="ask-field">
+            <legend>Would they try the app and fill in a short feedback form once a week, with your help if they want it?</legend>
+            <label class="ask-choice"><input type="radio" name="try" value="Yes"><span>Yes</span></label>
+            <label class="ask-choice"><input type="radio" name="try" value="Maybe, wants to know more"><span>Maybe, tell me more first</span></label>
+            <label class="ask-choice"><input type="radio" name="try" value="No"><span>No</span></label>
+          </fieldset>
+          <fieldset class="ask-field">
+            <legend>Do they have an iPhone with LiDAR?</legend>
+            <label class="ask-choice"><input type="radio" name="iphone" value="Yes"><span>Yes. It’s a Pro or Pro Max, iPhone 12 or later</span></label>
+            <label class="ask-choice"><input type="radio" name="iphone" value="No, a different iPhone"><span>No, they have a different iPhone</span></label>
+            <label class="ask-choice"><input type="radio" name="iphone" value="No iPhone"><span>They don’t have an iPhone</span></label>
+            <label class="ask-choice"><input type="radio" name="iphone" value="Not sure"><span>I’m not sure</span></label>
+          </fieldset>
+
+          <h3>Your permission</h3>
+          <fieldset class="ask-field">
+            <legend>May we keep your answers? (required)</legend>
+            <label class="ask-choice"><input type="radio" name="keep" value="Yes" aria-describedby="care-keep-error" required><span>Yes. Keep them for ZoiStudio’s own research and product development</span></label>
+            <label class="ask-choice"><input type="radio" name="keep" value="No, delete within a week" aria-describedby="care-keep-error" required><span>No. Delete everything I’ve sent, including my name and email, within a week</span></label>
+            <p class="ask-error" id="care-keep-error" hidden>Choose yes or no.</p>
+          </fieldset>
+
+          <button type="submit" class="ask-send">Put my answers in an email</button>
+          <p class="small">This opens your email app with everything filled in. Nothing reaches us until you press send there.</p>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- For the third card. The first question decides which of the data-for parts are shown; js/ask-form.js has the address and subject for each -->
+  <dialog class="ask" id="build" aria-labelledby="build-heading">
+    <div class="ask-glass"></div>
+    <div class="ask-sheet">
+      <button type="button" class="ask-close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="ask-scroll">
+        <form novalidate>
+          <h2 id="build-heading" tabindex="-1" autofocus>Help us build it</h2>
+          <p>Pick what fits, and we’ll only ask what we need.</p>
+
+          <fieldset class="ask-field">
+            <legend>What brings you here? (required)</legend>
+            <label class="ask-choice"><input type="radio" name="path" value="work" required><span>I want to work with you</span></label>
+            <label class="ask-choice"><input type="radio" name="path" value="partner" required><span>I want to partner or do research together</span></label>
+            <label class="ask-choice"><input type="radio" name="path" value="invest" required><span>I’m interested in investing</span></label>
+            <label class="ask-choice"><input type="radio" name="path" value="follow" required><span>I want to follow along</span></label>
+          </fieldset>
+
+          <div data-for="work" hidden>
+            <h3>Working with us</h3>
+            <p>This is an open call for full-time roles. We aren’t taking interns right now.</p>
+          </div>
+          <div data-for="partner" hidden><h3>Partner or research</h3></div>
+          <div data-for="invest" hidden><h3>Investing</h3></div>
+
+          <div data-for="work partner invest" hidden>
+            <div class="ask-field">
+              <label for="build-name">Your name (required)</label>
+              <input id="build-name" name="name" type="text" autocomplete="name" required aria-describedby="build-name-error">
+              <p class="ask-error" id="build-name-error" hidden>Enter your name.</p>
+            </div>
+            <div class="ask-field">
+              <label for="build-email">Your email (required)</label>
+              <input id="build-email" name="email" type="email" autocomplete="email" required aria-describedby="build-email-error">
+              <p class="ask-error" id="build-email-error" hidden>Enter a full email address, like name@example.com.</p>
+            </div>
+          </div>
+
+          <div data-for="work" hidden>
+            <div class="ask-field">
+              <label for="build-link">A link to your work (required)</label>
+              <p class="ask-hint" id="build-link-hint">GitHub, portfolio, personal website or an online resume. Make sure we can open it without asking for access.</p>
+              <input id="build-link" name="link" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" required aria-describedby="build-link-hint build-link-error">
+              <p class="ask-error" id="build-link-error" hidden>Enter a link, like github.com/yourname.</p>
+            </div>
+            <div class="ask-field">
+              <label for="build-curious">What would you love to build or learn here?</label>
+              <p class="ask-hint" id="build-curious-hint">A sentence or two is plenty.</p>
+              <textarea id="build-curious" name="curious" rows="3" aria-describedby="build-curious-hint"></textarea>
+            </div>
+            <fieldset class="ask-field">
+              <legend>If this isn’t the right time, may we keep your details for future roles? (required)</legend>
+              <label class="ask-choice"><input type="radio" name="keep" value="Yes" aria-describedby="build-keep-error" required><span>Yes</span></label>
+              <label class="ask-choice"><input type="radio" name="keep" value="No, delete them once you’ve decided" aria-describedby="build-keep-error" required><span>No, delete them once you’ve decided</span></label>
+              <p class="ask-error" id="build-keep-error" hidden>Choose yes or no.</p>
+            </fieldset>
+          </div>
+
+          <div data-for="partner" hidden>
+            <div class="ask-field">
+              <label for="build-organization">Your organization and role</label>
+              <input id="build-organization" name="organization" type="text">
+            </div>
+            <div class="ask-field">
+              <label for="build-together">What would you like to do together? (required)</label>
+              <textarea id="build-together" name="together" rows="3" required aria-describedby="build-together-error"></textarea>
+              <p class="ask-error" id="build-together-error" hidden>Tell us what you’d like to do together.</p>
+            </div>
+          </div>
+
+          <div data-for="invest" hidden>
+            <div class="ask-field">
+              <label for="build-firm">Your firm, or “individual”</label>
+              <input id="build-firm" name="firm" type="text">
+            </div>
+            <div class="ask-field">
+              <label for="build-first">What would you like to know first?</label>
+              <textarea id="build-first" name="first" rows="3"></textarea>
+            </div>
+          </div>
+
+          <div data-for="follow" hidden>
+            <h3>We’re building in public</h3>
+            <p>Keshav posts progress every day on X.</p>
+            <a class="ask-send" href="https://x.com/ItsKeshavRungta">Follow @ItsKeshavRungta</a>
+          </div>
+
+          <div data-for="work partner invest" hidden>
+            <button type="submit" class="ask-send">Put my answers in an email</button>
+            <p class="small">This opens your email app with everything filled in. Nothing reaches us until you press send there.</p>
+          </div>
+          <p class="small" data-for="partner invest" hidden>We’ll only use your details to reply to you.</p>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
   <script>var canvasSize = { cloud: 1.35, dot: 1.5 };</script>
   <script src="js/canvas.js"></script>
   <script src="js/liquid-glass.js"></script>
   <script src="js/scroll-rail.js"></script>
   <script src="js/feature-cards.js"></script>
   <script src="js/faq.js"></script>
+  <script src="js/ask-form.js"></script>
   <script src="js/app-captions.js"></script>
   <script src="js/app-video.js"></script>
 </body>

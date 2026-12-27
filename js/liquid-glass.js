@@ -33,6 +33,7 @@
   var LENS_BEND = 24;    // how far the lens's rim bends the image, px
   var BAR_BEND = 26;     // same for the bar's rim, px
   var CARD_BEND = 24;    // same for the feature cards' rims, px
+  var SHEET_BEND = 44;   // same for the form's rim, px
   var DISPERSION = 0.05; // how much less green and blue bend than red
   var DRAG_START = 5;    // px the pointer must move before a press becomes a drag
   var FOLD_SCROLL = 150; // px of scrolling that folds the bar into the menu button
@@ -439,12 +440,13 @@
   var LENS = { id: 'liquid-lens', bend: LENS_BEND, vertical: 0.7, rim: 22 };
   var BAR = { id: 'liquid-bar', bend: BAR_BEND, vertical: 1, rim: 20, halves: true }; // see fitBarMap()
   var CARD = { id: 'liquid-card', bend: CARD_BEND, vertical: 1, rim: 34 }; // the feature cards on the home page
+  var SHEET = { id: 'liquid-sheet', bend: SHEET_BEND, vertical: 1, rim: 40, detail: 1 }; // the form on the home page; large, so its map is coarser
 
   if (refract) {
-    [LENS, BAR, CARD].forEach(function (s) { s.scale = 2 * s.bend; });
+    [LENS, BAR, CARD, SHEET].forEach(function (s) { s.scale = 2 * s.bend; });
     var holder = document.createElement('div');
     holder.innerHTML = '<svg aria-hidden="true" width="0" height="0" style="position:absolute">' +
-      filter(LENS) + filter(BAR) + filter(CARD) + '</svg>';
+      filter(LENS) + filter(BAR) + filter(CARD) + filter(SHEET) + '</svg>';
     document.body.appendChild(holder.firstChild);
     root.classList.add('liquid-glass');
   }
@@ -484,7 +486,7 @@
     spec.key = key;
 
     var canvas = document.createElement('canvas');
-    var DETAIL = 3; // map pixels per CSS pixel; a coarse map makes jagged edges
+    var DETAIL = spec.detail || 3; // map pixels per CSS pixel; a coarse map makes jagged edges
     var cols = Math.round(w * DETAIL), rows = Math.round(h * DETAIL);
     canvas.width = cols; canvas.height = rows;
     var ctx = canvas.getContext('2d');
@@ -538,6 +540,9 @@
   // The feature cards are all one size, set in css/site.css, so their map is drawn once.
   var card = document.querySelector('.tile:not(.tile--back)');
   if (card) drawMap(CARD, card.offsetWidth, card.offsetHeight, parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0);
+
+  // The form's size depends on the window, so js/ask-form.js asks for its map when it opens.
+  window.fitGlassSheet = function (w, h, r) { drawMap(SHEET, w, h, r); };
 
   /* --- Layout --- */
   function box(el, w, h) {
