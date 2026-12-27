@@ -18,6 +18,8 @@
   /* Space above and below every section */
   --gap: clamp(3rem, 5vw, 4rem);
   --side: max(1.5rem, (100% - 1120px) / 2);
+  /* Hovering: things swell slightly past their size and settle back */
+  --swell: .4s cubic-bezier(.3, 1.4, .5, 1);
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -47,6 +49,10 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .nav a { display: inline-flex; align-items: center; justify-content: center; padding-inline: var(--tab-pad); min-height: 44px; border-radius: 999px; text-decoration: none; white-space: nowrap; transition: color .3s; }
 .nav a:focus-visible { outline: 2px solid var(--label); outline-offset: -4px; }
 .nav-init .nav a, .nav-init .nav-pill { transition: none; }
+/* Hovering a tab swells its label, in the copies that show it, by way of .is-hovered from
+   js/liquid-glass.js. Pressing hands over to the lens. */
+:is(.nav-base, .nav-tint) a { transition: color .3s, transform var(--swell); }
+:is(.nav-base, .nav-tint) a.is-hovered { transform: scale(1.09); }
 .logo { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.03em; }
 .has-glass-nav .nav { background: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
 .has-glass-nav header.nav > a, .has-glass-nav header.nav > nav > a { color: transparent; }
@@ -122,6 +128,13 @@ a { color: inherit; text-underline-offset: 0.2em; }
   .rail { left: 14px; }
   .rail a { width: auto; gap: 0.8rem; padding-right: 0.5rem; }
   .rail a:not([aria-current], :hover) span { opacity: 0.75; }
+}
+/* The name being pointed at: its dot swells inside a halo and its label swells */
+.rail a::before { transition: transform var(--swell), box-shadow .25s, background-color .3s, border-color .3s; }
+.rail span { transform-origin: 0 50%; transition: opacity .25s, transform var(--swell); }
+@media (hover: hover) {
+  .rail a:hover::before { transform: scale(1.45); border-color: var(--dark); box-shadow: 0 0 0 3px rgba(45, 91, 61, 0.18); }
+  .rail a:hover span { transform: translateX(2px) scale(1.11); }
 }
 @media (forced-colors: active) {
   .rail ol::before, .rail a::before { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
@@ -309,6 +322,16 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::before { content: ""; display: inline-block; width: 0.6em; height: 0.65em; margin-right: 0.45em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); transition: transform .32s cubic-bezier(.25, .8, .3, 1); }
 .faq details[open]:not(.is-closing) summary::before { transform: rotate(90deg); }
+/* Hovering a question: a soft panel swells up behind it, a little wider than the list, and the triangle leans forward */
+.faq summary { position: relative; isolation: isolate; transition: color .2s; }
+.faq summary::before { transition: transform .32s cubic-bezier(.25, .8, .3, 1), translate var(--swell), scale var(--swell); }
+.faq summary::after { content: ""; position: absolute; inset: 5px -1rem; z-index: -1; border-radius: 16px; background: rgba(45, 91, 61, 0.1); opacity: 0; transform: scale(.97, .8); transition: transform var(--swell), opacity .2s; }
+@media (hover: hover) {
+  .faq summary:hover { color: var(--deep); }
+  .faq summary:hover::before { translate: 2px 0; scale: 1.1; }
+  .faq summary:hover::after { opacity: 1; transform: none; }
+  .faq summary:active::after { transform: scale(.99, .95); }
+}
 @media (forced-colors: active) { .faq summary::before { forced-color-adjust: none; background: CanvasText; } }
 
 /* Contact */
@@ -438,8 +461,8 @@ a.ask-send { margin-top: 1.4rem; }
 
 /* Footer: the logo is cream artwork, so it needs the muted green behind it */
 .footer { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 3rem; background: var(--muted); color: var(--cream-deep); font-size: 0.72rem; opacity: 0.55; }
-.brand { display: inline-flex; align-items: center; gap: 0.75rem; text-decoration: none; letter-spacing: 0.04em; }
-.brand:hover { opacity: 0.85; }
+.brand { display: inline-flex; align-items: center; gap: 0.75rem; text-decoration: none; letter-spacing: 0.04em; transition: transform var(--swell), color .25s; }
+@media (hover: hover) { .brand:hover { transform: scale(1.07); color: #fff; } }
 .brand img { height: 45px; width: auto; }
 
 @media (max-width: 800px) {

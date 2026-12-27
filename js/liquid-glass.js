@@ -323,8 +323,25 @@
     });
   });
 
+  /* --- Hover: swell the tab's label in both copies; css/site.css does the rest --- */
+  var copies = [base, tint].map(function (el) { return el.querySelectorAll('a'); });
+  var hovered = -1;
+  function hover(t) {
+    var i = targets.indexOf(t);
+    if (i === hovered) return;
+    hovered = i;
+    copies.forEach(function (labels) {
+      Array.prototype.forEach.call(labels, function (a, n) { a.classList.toggle('is-hovered', n === i); });
+    });
+  }
+  nav.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse' && !press) hover(e.target.closest('a'));
+  });
+  nav.addEventListener('pointerleave', function () { hover(null); });
+
   nav.addEventListener('pointerdown', function (e) {
     if (e.button !== 0 || press) return;
+    hover(null);                 // the lens magnifies the label from here
     press = { id: e.pointerId, startX: e.clientX };
     pressed = true;
     lift.to = 1;

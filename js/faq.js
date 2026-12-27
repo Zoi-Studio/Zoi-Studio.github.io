@@ -25,13 +25,13 @@
       const full = item.getBoundingClientRect().height;
       const to = opening ? full : full - answer.getBoundingClientRect().height;
 
-      item.style.overflow = 'hidden';
+      item.style.overflowY = 'clip'; // not sideways: the hover panel is wider than the list
       const slide = item.animate({ height: [from + 'px', to + 'px'] }, timing);
       running = [slide, answer.animate({ opacity: [fade, opening ? 1 : 0] }, timing)];
       slide.onfinish = () => {
         item.open = opening;
         item.classList.remove('is-closing');
-        item.style.overflow = '';
+        item.style.overflowY = '';
       };
     });
   });
