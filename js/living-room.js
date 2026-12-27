@@ -1,4 +1,4 @@
-/* A small 3D living room for the camera view in the hero phone's film (used by app-screen.js).
+/* A small 3D living room for the camera view in the hero phone's film (tools/app-video) and the demo (demo-screen.js).
  * Plain WebGL 2, no dependencies. Metres, y up; the room is x -3.2..3.2, z -3.2..2.6, with a
  * bathroom behind the back wall. Sunlight comes through the window on the left wall.
  *

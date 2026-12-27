@@ -205,7 +205,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 /* Light on the glass: a broad sheen that slides as the phone turns, and shading at the rim */
 .glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 3px rgba(8, 24, 14, 0.5), inset 0 0 26px rgba(27, 58, 39, 0.1); overflow: hidden; }
 .glare::before { content: ""; position: absolute; inset: -10% -40%; transform: translateX(var(--glint, 0)); background: linear-gradient(118deg, rgba(255, 255, 255, 0.5) 12%, rgba(255, 255, 255, 0.16) 36%, rgba(255, 255, 255, 0.05) 43%, transparent 43.4%); }
-.hero .glare::before { opacity: 0.3; }
+.hero .glare::before, .demo .glare::before { opacity: 0.3; }
 .island { position: absolute; top: 20px; left: 50%; z-index: 3; width: 80px; height: 24px; margin-left: -40px; border-radius: 20px; background: radial-gradient(circle at 67px 11px, #4A6A86 0 1px, #16222E 2px 4px, #0B1015 5px, #040605 6px); }
 
 /* Sections */
@@ -216,38 +216,92 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .center { max-width: 44rem; margin: 0 auto; text-align: center; }
 .center p { margin-top: 1.2rem; }
 /* Small capitals above a section's heading */
-.center .section-label, #faq .section-label { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.9; text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4); }
+.center .section-label, #faq .section-label, .demo .section-label { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.9; text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4); }
 /* The landing hero's text shadows, with a falloff that shrinks with the type so small text stays crisp. */
-#app, #faq, #contact { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.2); }
-#app h2, #faq h2, #contact h2 { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4), 0 6px 14px rgba(45, 91, 61, 0.16), 0 18px 44px rgba(45, 91, 61, 0.2); }
-#app h3, #faq summary, #contact h3 { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.3), 0 3px 8px rgba(45, 91, 61, 0.16); }
+#app, #faq, #contact, #demo { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.2); }
+#app h2, #faq h2, #contact h2, #demo h1 { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4), 0 6px 14px rgba(45, 91, 61, 0.16), 0 18px 44px rgba(45, 91, 61, 0.2); }
+#app h3, #faq summary, #contact h3, #demo legend { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.3), 0 3px 8px rgba(45, 91, 61, 0.16); }
+#demo .screen { text-shadow: none; }
 .split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem 6rem; }
 .split p + p { margin-top: 1rem; }
 .small { font-size: 0.86rem; }
 
 /* Demo */
-.demo { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem 5rem; }
+/* Aligned to the top, so the message at the end of a round doesn't shift everything above it */
+.demo { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 3rem 5rem; }
 .demo h1 { font-size: clamp(2.2rem, 4.5vw, 3.5rem); }
 .demo-picker { border: 0; margin: 2rem 0 1.5rem; }
 .demo-picker legend { margin-bottom: 0.7rem; font-size: 0.92rem; }
-.demo-picker label { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin: 0 1.3rem 0 0; cursor: pointer; font-family: var(--sans); font-size: 1.25rem; }
-.demo-picker input { position: absolute; opacity: 0; }
-.demo-picker span { border-bottom: 2px solid transparent; }
-.demo-picker input:checked + span { border-color: var(--dark); }
-.demo-picker input:focus-visible + span { outline: 2px solid var(--dark); outline-offset: 4px; }
+.demo-picker { display: flex; flex-wrap: wrap; gap: 0.6rem; min-width: 0; }
+.demo-picker label { position: relative; display: block; cursor: pointer; }
+/* The radio is invisible but fills its capsule, so touch screen readers outline the whole choice */
+.demo-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+.demo-picker span { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 1.1rem 0.4rem 0.85rem; border: 1px solid var(--line); border-radius: 100px; background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 1px 1px #FFF, inset 0 0 10px rgba(255, 255, 255, 0.6), 0 1px 3px rgba(45, 91, 61, 0.12), 0 6px 14px -6px rgba(45, 91, 61, 0.22); font-size: 0.95rem; font-weight: 500; line-height: 1.3; transition: transform var(--swell), background-color .2s, color .2s; }
+.demo-picker svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--swell); }
+.demo-picker input:checked + span { border-color: rgba(255, 255, 255, 0.16); background: var(--dark); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.1), 0 1px 3px rgba(45, 91, 61, 0.2), 0 8px 18px -6px rgba(45, 91, 61, 0.45); color: var(--cream); text-shadow: none; }
+.demo-picker input:focus-visible + span { outline: 2px solid var(--deep); outline-offset: 3px; }
+/* Narrow enough that Glasses and Kitchen Appliances share a row on a 375px phone */
+@media (max-width: 600px) { .demo-picker { gap: 0.5rem; } .demo-picker span { padding-inline: 0.7rem 0.9rem; } }
+@media (hover: hover) {
+  .demo-picker label:hover span { transform: scale(1.04); }
+  .demo-picker label:hover svg { transform: scale(1.1); }
+  .demo-picker label:hover input:not(:checked) + span { background: var(--pale); color: var(--deep); }
+  .demo-picker label:active span { transform: scale(.98); }
+}
+@media (prefers-reduced-motion: reduce) { .demo-picker label :is(span, svg) { transform: none !important; transition: none; } }
+@media (forced-colors: active) {
+  .demo-picker input:checked + span { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
+  .demo-picker input:focus-visible + span { outline-color: CanvasText; }
+}
+/* The two features: one glass track holding both, so they read as a switch above the finer choices */
+.demo-features legend { float: left; width: 100%; }
+.demo-features { gap: 0; width: fit-content; max-width: 100%; margin-bottom: 0; }
+.demo-features label { padding: 4px; background: rgba(45, 91, 61, 0.1); }
+.demo-features label:first-of-type { border-radius: 100px 0 0 100px; padding-right: 0; }
+.demo-features label:last-of-type { border-radius: 0 100px 100px 0; }
+.demo-features input:not(:checked) + span { border-color: transparent; background: none; box-shadow: none; }
+.demo-features + .demo-picker, .demo-features ~ .demo-picker { margin-top: 1.4rem; }
 .demo-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 #demoStart { flex-basis: 100%; }
 .demo-controls .btn--line { flex: 1 1 auto; }
 @media (max-width: 600px) { .demo-controls .btn--line { padding-inline: 0.4rem; font-size: 0.85rem; } }
-.demo-sound { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; margin-top: 0.8rem; font-size: 0.92rem; }
-.demo-sound input { width: 18px; height: 18px; accent-color: var(--dark); }
+/* A switch: a green glass track with a thumb that slides across. The real checkbox is the track. */
+.demo-sound { position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.75rem; width: fit-content; min-height: 44px; margin-top: 0.8rem; font-size: 0.92rem; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .2s; }
+.demo-sound input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 48px; height: 28px; border-radius: 100px; background: #67866A; box-shadow: inset 0 1px 3px rgba(var(--shade), 0.4), inset 0 0 8px rgba(var(--shade), 0.14); cursor: inherit; transition: background-color .25s, box-shadow .25s; }
+.demo-sound input:checked { background: var(--dark); box-shadow: var(--btn-rim), 0 1px 3px rgba(var(--shade), 0.2), 0 6px 14px -4px rgba(var(--shade), 0.32); }
+.demo-sound input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 100px; background: var(--cream); box-shadow: inset 0 1px 1px #FFF, 0 1px 2px rgba(var(--shade), 0.3), 0 3px 7px -1px rgba(var(--shade), 0.4); transition: translate var(--swell), scale var(--swell), width .2s; }
+.demo-sound input:checked::before { translate: 20px 0; }
+.demo-sound input:focus-visible { outline-color: var(--deep); }
+/* Hovering swells the thumb and a soft panel behind the row, as in the FAQ; pressing stretches the thumb */
+.demo-sound::after { content: ""; position: absolute; inset: 0 -0.8rem; z-index: -1; border-radius: 16px; background: rgba(45, 91, 61, 0.1); opacity: 0; transform: scale(.97, .8); transition: transform var(--swell), opacity .2s; }
+@media (hover: hover) {
+  .demo-sound:hover { color: var(--deep); }
+  .demo-sound:hover::after { opacity: 1; transform: none; }
+  .demo-sound:hover input::before { scale: 1.1; }
+}
+.demo-sound:active::after { opacity: 1; transform: scale(.99, .92); }
+.demo-sound:active input::before { width: 27px; scale: 1; }
+.demo-sound:active input:checked::before { translate: 15px 0; }
+@media (forced-colors: active) {
+  .demo-sound input { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
+  .demo-sound input::before { top: 2px; left: 2px; background: CanvasText; box-shadow: none; }
+  .demo-sound input:checked { background: Highlight; box-shadow: none; }
+  .demo-sound input:checked::before { background: HighlightText; }
+  .demo-sound input:focus-visible { outline-color: Highlight; }
+  .demo-sound::after { display: none; }
+}
+/* For screen readers only: the caption, at the pace of the voice */
+.demo-heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .demo-done { margin: 1rem 0; }
 .demo-done p { margin-bottom: 0.8rem; }
+/* The room (js/living-room.js) and the app over it (js/demo-screen.js). Without WebGL 2 the gradient shows. */
 .demo-stage { background: radial-gradient(circle, #2F5C41, #0F2117 75%); }
-.demo-reticle { position: absolute; left: 50%; top: 45%; width: 110px; height: 110px; border: 1px solid rgba(253, 249, 243, 0.6); border-radius: 50%; transform: translate(-50%, -50%); }
-.demo-target { position: absolute; top: 45%; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, var(--cream), var(--light) 55%, transparent 72%); }
-.demo-target span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; color: var(--cream); font-size: 0.85rem; }
-.demo-say { position: absolute; inset: auto 14px 18px; min-height: 5.2rem; display: flex; align-items: center; padding: 1rem 1.1rem; border-radius: 22px; background: rgba(253, 249, 243, 0.9); color: var(--deep); font-family: var(--sans); font-size: 1.15rem; line-height: 1.3; }
+.demo-stage canvas, .demo-stage svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.demo-stage svg { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+.as-glass { fill: rgba(30, 29, 25, 0.62); stroke: url(#as-edge); stroke-width: 1; }
+/* The dial turns and its arc fans out when the feature changes */
+.as-cell { transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), opacity .25s; }
+.as-finger { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Feature columns with tilted glass cards */
 .features { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-top: 4.5rem; text-align: center; }
