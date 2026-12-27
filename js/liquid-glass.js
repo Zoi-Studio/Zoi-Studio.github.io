@@ -425,7 +425,8 @@
   }, { passive: true });
 
   /* --- Label colour: cream over dark sections, deep green over light ones --- */
-  var darkSections = document.querySelectorAll('.contact');
+  // No section is dark at present; give one the class section--dark and the labels follow.
+  var darkSections = document.querySelectorAll('.section--dark');
   function updateTone() {
     var mid = bar.top + bar.height / 2;
     var overDark = Array.prototype.some.call(darkSections, function (s) {

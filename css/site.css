@@ -168,9 +168,9 @@ a { color: inherit; text-underline-offset: 0.2em; }
 /* Small capitals above a section's heading */
 .center .section-label, #faq .section-label { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.9; text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4); }
 /* The landing hero's text shadows, with a falloff that shrinks with the type so small text stays crisp. */
-#app, #faq { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.2); }
-#app h2, #faq h2 { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4), 0 6px 14px rgba(45, 91, 61, 0.16), 0 18px 44px rgba(45, 91, 61, 0.2); }
-#app h3, #faq summary { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.3), 0 3px 8px rgba(45, 91, 61, 0.16); }
+#app, #faq, #contact { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.2); }
+#app h2, #faq h2, #contact h2 { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.4), 0 6px 14px rgba(45, 91, 61, 0.16), 0 18px 44px rgba(45, 91, 61, 0.2); }
+#app h3, #faq summary, #contact h3 { text-shadow: 0 1px 2px rgba(45, 91, 61, 0.3), 0 3px 8px rgba(45, 91, 61, 0.16); }
 .split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem 6rem; }
 .split p + p { margin-top: 1rem; }
 .small { font-size: 0.86rem; }
@@ -273,11 +273,22 @@ a { color: inherit; text-underline-offset: 0.2em; }
 @media (forced-colors: active) { .faq summary::before { forced-color-adjust: none; background: CanvasText; } }
 
 /* Contact */
-.contact { background: var(--deep); color: var(--cream); }
-.paths { list-style: none; margin-top: 3.5rem; border-top: 1px solid rgba(212, 228, 210, 0.3); }
-.paths a { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem 2rem; align-items: baseline; padding: 1.8rem 0; border-bottom: 1px solid rgba(212, 228, 210, 0.3); text-decoration: none; transition: padding .25s; }
-.paths a:hover { padding-left: 0.8rem; }
-.paths strong { font: 400 1.7rem/1.2 var(--sans); }
+.contact-cards { list-style: none; }
+.contact-cards a { display: block; border-radius: 18px; text-decoration: none; }
+.contact-cards .tile--back { padding: 0; }
+/* An open envelope. Once the cards have met, a letter appears above it and slides in, behind the pocket; the flap stays up. */
+.envelope { width: 56px; margin: auto; overflow: visible; fill: var(--pale); stroke: var(--deep); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.envelope .inside { fill: var(--light); }
+.envelope .note { opacity: 0; transform: translateY(-52px); transition: opacity .15s, transform 0s .15s; }
+.envelope .note rect { fill: #fff; }
+.envelope .note path { stroke: var(--muted); stroke-width: 3; }
+.contact-cards a:is(:hover, :focus-visible) .note, .contact-cards .is-aligned .note { opacity: 1; transform: none; transition: opacity .2s .25s, transform .7s cubic-bezier(.35, 0, .2, 1) .45s; }
+/* The whole link lines its cards up, title included, and so does keyboard focus; the stack alone is js/feature-cards.js's */
+.contact-cards a:is(:hover, :focus-visible) .stack .tile:not(.tile--back), .contact-cards a:is(:hover, :focus-visible) .stack .tile--back { transform: none; }
+.contact-cards a:is(:hover, :focus-visible) .stack .tile:not(.tile--back) { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(0) saturate(100%); -webkit-backdrop-filter: blur(0) saturate(100%); }
+/* The icon gives way too, leaving the envelope alone in the middle */
+.contact-cards .tile-icon { transition: opacity .2s; }
+.contact-cards a:is(:hover, :focus-visible) .stack .tile :is(span, .tile-icon), .contact-cards .is-aligned .tile-icon { opacity: 0; }
 .email { margin-top: 2.5rem; text-align: center; }
 
 /* Team */
@@ -341,8 +352,6 @@ a { color: inherit; text-underline-offset: 0.2em; }
   .nav { --tab-pad: min(1.25rem, 2.8vw); }
   .nav nav { font-size: clamp(0.6rem, 2.95vw, 0.86rem); }
   .footer { flex-direction: column; gap: 1.2rem; text-align: center; }
-  .paths a { grid-template-columns: 1fr auto; }
-  .paths a span:not([aria-hidden]) { grid-row: 2; }
 }
 /* Phones: the bar is one line of links */
 @media (max-width: 600px) {
