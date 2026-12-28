@@ -1,9 +1,9 @@
 /* A small 3D living room for the camera view in the hero phone's film (tools/app-video) and the demo (demo-screen.js).
  * Plain WebGL 2, no dependencies. Metres, y up; the room is x -3.2..3.2, z -3.2..2.6, with a
- * bathroom behind the back wall. Sunlight comes through the window on the left wall.
+ * tiled room behind the back wall. Sunlight comes through the window on the left wall.
  *
  * LivingRoom(canvas, width, height, focal) returns, in the units of the width x height screen:
- *   things ................ the 7 objects, by name: { points } (for the box around them)
+ *   things ................ the 6 objects, by name: { points } (for the box around them)
  *   page .................. corners of the book's right-hand page
  *   render(cam, state) .... cam { pos, yaw, pitch }; state { hand: joints or null, turn: 0..1, gain: exposure }
  *   project(cam, point) ... [x, y, depth] */
@@ -160,7 +160,7 @@ window.LivingRoom = function (canvas, WIDTH, HEIGHT, FOCAL) {
     box([-3.19, 0.05, -0.3], [0.02, 0.1, 5.8], 0.004, white);
     [1.83, 2.72].forEach(function (x) { box([x, 1.06, -3.24], [0.08, 2.12, 0.15], 0.006, white); });
     box([2.275, 2.13, -3.24], [0.97, 0.08, 0.15], 0.006, white);
-    /* Bathroom */
+    /* Tiled room, seen through the door */
     box([2.35, 0.005, -4.1], [1.75, 0.012, 1.7], 0, '#C9CFCC', TILE);
     box([2.35, 1.3, -4.97], [1.8, 2.6, 0.1], 0, '#DCE6E2', TILE);
     box([1.5, 1.3, -4.1], [0.1, 2.6, 1.7], 0, '#DCE6E2', TILE);
@@ -328,23 +328,6 @@ window.LivingRoom = function (canvas, WIDTH, HEIGHT, FOCAL) {
         at([x, 0, 0.012], 0, function () { box([0, 0, 0], [0.031, 0.058, 0.008], 0.003, '#FFFFFF', GLOSS); }, i === 1 ? 0.08 : -0.08);
       });
     });
-
-    thing('toilet', [2.3, 0, -4.42], 0, function () {
-      var c = '#F7F8F6';
-      box([0, 0.57, -0.37], [0.4, 0.36, 0.17], 0.03, c, GLOSS);
-      box([0, 0.765, -0.37], [0.43, 0.035, 0.195], 0.015, c, GLOSS);
-      lathe([0, 0.79, -0.37], [[0.025, -0.01], [0.025, 0.002], [0, 0.004]], '#AEB8B3', GLOSS);
-      lathe([0, 0, 0], [[0.115, 0], [0.105, 0.06], [0.1, 0.16], [0.135, 0.27], [0.18, 0.36], [0.185, 0.39], [0.15, 0.39], [0.1, 0.27], [0, 0.23]], c, GLOSS, [1, 1.3]);
-      box([0, 0.2, -0.24], [0.2, 0.4, 0.2], 0.05, c, GLOSS);
-      grid(6, 40, function (i, j) {                                           // seat
-        var a = j / 40 * Math.PI * 2, b = i / 6 * Math.PI * 2, r = 0.163 + Math.cos(b) * 0.034;
-        return [[r * Math.cos(a), 0.402 + Math.sin(b) * 0.012, r * Math.sin(a) * 1.28], [Math.cos(b) * Math.cos(a) * 0.4, Math.sin(b), Math.cos(b) * Math.sin(a) * 0.4]];
-      }, hex('#FFFFFF'), GLOSS);
-      at([0, 0.42, -0.24], 0, function () { lathe([0, 0.21, 0], [[0, -0.012], [0.185, -0.012], [0.192, 0], [0.185, 0.012], [0, 0.012]], c, GLOSS); }, 0);
-    });
-    stands(2.3, 0.011, -4.46, 0.24, 0.4);
-    rod([2.95, 0.7, -4.3], [3.15, 0.7, -4.3], 0.008, 0.008, '#AEB8B3', GLOSS);
-    rod([2.98, 0.7, -4.3], [3.09, 0.7, -4.3], 0.05, 0.05, '#FFFFFF', CLOTH);
   }
 
   function reading() {

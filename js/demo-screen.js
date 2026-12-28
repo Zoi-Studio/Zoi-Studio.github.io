@@ -36,7 +36,6 @@ window.DemoScreen = function (stage) {
     glasses: '<circle cx="6.5" cy="14" r="4"/><circle cx="17.5" cy="14" r="4"/><path d="M10.5 13.3c1-.8 2-.8 3 0M2.5 13 4.5 6.5M21.5 13l-2-6.5"/>',
     microwave: '<rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1"/><path d="M18.5 9v.1M18.5 12v.1M18.5 15v.1"/>',
     chair: '<path d="M7 3h10v9H7zM5.5 12h13v3.5h-13zM7 15.5V21M17 15.5V21"/>',
-    toilet: '<path d="M5 3h5v8H5zM5 11h14c0 3.5-2.5 5.5-5.5 6l.5 4H7l.5-4.5C6 15.5 5 13.5 5 11z"/>',
     backpack: '<path d="M6 21V10a6 6 0 0 1 12 0v11zM9.5 4.5V3h5v1.5M9 10h6M8.5 21v-6h7v6"/>',
     cup: '<path d="M4 6h12v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM16 8.5h2a2.5 2.5 0 0 1 2.5 2.5v1a3 3 0 0 1-3 3H16"/>',
     'switch panel': '<rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="9.5" y="7.5" width="5" height="9" rx="1"/><path d="M9.5 12h5"/>',
@@ -51,7 +50,7 @@ window.DemoScreen = function (stage) {
       'transform="scale(' + size / 24 + ') translate(-12 -12)">' + ICONS[name] + '</g>';
   }
 
-  /* ---------- The 7 things to find ----------
+  /* ---------- The 6 things to find ----------
    * at: its middle. touch: where the hand lands. from, to: the line the camera walks along. */
   var OBJECTS = {
     cup: { at: [-0.27, 0.48, -1.38], touch: [-0.25, 0.525, -1.345], from: [0.35, 1.4, 1.0], to: [-0.2, 0.82, -0.98] },
@@ -59,11 +58,10 @@ window.DemoScreen = function (stage) {
     backpack: { at: [-1.72, 0.27, -2.28], touch: [-1.7, 0.45, -2.2], from: [-1.1, 1.4, 0.3], to: [-1.6, 0.92, -1.76] },
     'switch panel': { at: [1.5, 1.15, -3.19], touch: [1.5, 1.14, -3.175], from: [1.2, 1.4, -0.8], to: [1.5, 1.24, -2.66] },
     chair: { at: [-2.2, 0.55, -0.33], touch: [-1.99, 0.85, -0.38], from: [0.6, 1.4, 0.6], to: [-1.45, 1.2, -0.16] },
-    microwave: { at: [2.85, 1.05, -1.3], touch: [2.7, 1.06, -1.2], from: [0.7, 1.4, -0.2], to: [2.1, 1.28, -1.2] },
-    toilet: { at: [2.3, 0.45, -4.5], touch: [2.33, 0.42, -4.2], from: [2.1, 1.4, -1.6], to: [2.3, 0.88, -3.7] }
+    microwave: { at: [2.85, 1.05, -1.3], touch: [2.7, 1.06, -1.2], from: [0.7, 1.4, -0.2], to: [2.1, 1.28, -1.2] }
   };
   var PARCEL = -0.67, PAGE = 0.095;          // where the things to read are, along the table
-  var ARC_KEYS = ['glasses', 'microwave', 'chair', 'toilet', 'backpack', 'cup', 'switch panel'];
+  var ARC_KEYS = ['glasses', 'microwave', 'chair', 'backpack', 'cup', 'switch panel'];
 
   /* ---------- Hand: MediaPipe's 21 joints ----------
    * Millimetres from where it touches, as the camera sees it: right, down, towards the viewer. */
@@ -102,7 +100,7 @@ window.DemoScreen = function (stage) {
     return '<g class="as-cell" data-of="' + feature + '" data-key="' + key + '" data-at="' + spot.map(n).join('px,') + 'px"><circle r="28" class="as-glass"/><circle r="26.6" fill="none" stroke="' + AMBER + '" stroke-width="2.75"/>' + icon(key, 25) + '</g>';
   }
   var arc = ['live', 'book'].map(function (key, i) { return arcCell('read', key, polar((i - 0.5) * ARC_STEP, ARC)); }).join('') +
-    ARC_KEYS.map(function (key, i) { return arcCell('find', key, polar((i - 3) * ARC_STEP, ARC)); }).join('');
+    ARC_KEYS.map(function (key, i) { return arcCell('find', key, polar((i - 2.5) * ARC_STEP, ARC)); }).join('');
   function page(number, title, lines) {
     var out = '<rect x="-115" y="-154" width="230" height="308" rx="4" fill="#FBF7EE"/><text x="-90" y="-104" font-size="27" font-weight="700">' + title + '</text>';
     lines.forEach(function (words, i) { out += '<text x="-90" y="' + (-62 + i * 27) + '" font-size="20">' + words + '</text>'; });

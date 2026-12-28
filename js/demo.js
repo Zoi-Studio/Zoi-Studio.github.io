@@ -50,7 +50,7 @@
   // The app's spoken names, where they differ from the detector's label (the radio's value).
   var SPOKEN = { cup: 'drinking vessel', chair: 'seating', microwave: 'kitchen appliances' };
   var PLURAL = ['glasses', 'microwave'];          // "are", not "is"
-  var TOUCH = ['switch panel', 'toilet'];         // touched rather than grabbed
+  var TOUCH = ['switch panel'];                   // touched rather than grabbed
 
   function selectedKey() {
     var checked = demo.querySelector('input[name="target"]:checked');

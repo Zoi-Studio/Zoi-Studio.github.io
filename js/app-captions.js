@@ -52,12 +52,5 @@ var appCaptions = [
   [106.15,"The kitchen appliances is to your right."],
   [107.95,"You’re facing the kitchen appliances. Walk forward."],
   [111.35,"You’re close. Reach out and grab the kitchen appliances."],
-  [114.35,"Found it."],
-  [117.3,"Toilet."],
-  [118.3,"No toilet in view. Sweep the phone to find one."],
-  [120.4,"Found the toilet."],
-  [121.6,"The toilet is to your right."],
-  [123.4,"You’re facing the toilet. Walk forward."],
-  [126.8,"You’re close. Reach out and grab the toilet."],
-  [129.8,"Found it."]
+  [114.35,"Found it."]
 ];
