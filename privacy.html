@@ -8,29 +8,6 @@
   <!-- Crossfade between pages. Inline: Chrome can skip the fade if this waits for the stylesheet. -->
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <link rel="stylesheet" href="css/site.css">
-  <style>
-    .policy { max-width: 44rem; margin: 0 auto; overflow-wrap: break-word; }
-    .policy h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); }
-    .policy h2 { margin-top: 3.5rem; font-size: clamp(1.7rem, 3.2vw, 2.2rem); }
-    .policy h3 { margin-top: 2rem; font-size: 1.25rem; }
-    .policy p, .policy ul, .policy ol, .policy table { margin-top: 1rem; }
-    .policy ul, .policy ol { padding-left: 1.4rem; }
-    .policy li + li { margin-top: 0.4rem; }
-    .policy-contents { margin-top: 2.5rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: 24px; background: var(--glass); }
-    .policy-contents h2 { margin-top: 0; font-size: 1.25rem; }
-    .policy table { width: 100%; border-collapse: collapse; }
-    .policy caption { margin-bottom: 0.6rem; font-weight: 600; text-align: left; }
-    .policy th, .policy td { padding: 0.8rem 0.8rem 0.8rem 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
-    .policy th[scope="row"] { width: 30%; font-weight: 600; }
-    /* Narrow screens: each row becomes a block, with its heading above. The roles in the markup keep it a table for screen readers */
-    @media (max-width: 768px) {
-      .policy thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-      .policy :is(table, caption, tbody, tr, th, td) { display: block; }
-      .policy tr { padding: 0.9rem 0; border-top: 1px solid var(--line); }
-      .policy th[scope="row"], .policy td { width: auto; padding: 0; border: 0; }
-      .policy td { margin-top: 0.3rem; }
-    }
-  </style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -43,7 +20,7 @@
     </nav>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="section section--first">
       <article class="policy">
         <h1>Privacy policy</h1>
@@ -108,23 +85,23 @@
           <tbody role="rowgroup">
             <tr role="row">
               <th role="rowheader" scope="row">I’m blind or have low vision</th>
-              <td role="cell">Required: your name, your email and whether we may keep your answers. Optional: what is difficult because of your sight, how you manage now, where that falls short, what you would like to do, whether you would try the app and give weekly feedback, and whether you have an iPhone with LiDAR.</td>
+              <td role="cell">Required: your name, your email, whether we may keep your answers, your agreement to us using the health information in them, and confirmation that you are 18 or over. Optional: what is difficult because of your sight, how you manage now, where that falls short, what you would like to do, whether you would try the app and give weekly feedback, and whether you have an iPhone with LiDAR.</td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">I support someone who is</th>
-              <td role="cell">Required: your name, your email and whether we may keep your answers. Optional: the same questions as above, answered about the person you support.</td>
+              <td role="cell">Required: your name, your email, whether we may keep your answers, your agreement to us using the health information in them, confirmation that you have permission to share it, and confirmation that you are 18 or over. Optional: the same questions as above, answered about the person you support.</td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">I want to work with you</th>
-              <td role="cell">Required: your name, your email, a link to your work and whether we may keep your details for future roles. Optional: what you would love to build or learn. We may also see what is published at the link you give us.</td>
+              <td role="cell">Required: your name, your email, a link to your work, whether we may keep your details for future roles, and confirmation that you are 18 or over. Optional: what you would love to build or learn. We may also see what is published at the link you give us.</td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">I want to partner or do research together</th>
-              <td role="cell">Required: your name, your email and what you would like to do together. Optional: your organization and role.</td>
+              <td role="cell">Required: your name, your email, what you would like to do together, and confirmation that you are 18 or over. Optional: your organization and role.</td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">I’m interested in investing</th>
-              <td role="cell">Required: your name and email. Optional: your firm, and what you would like to know first.</td>
+              <td role="cell">Required: your name, your email and confirmation that you are 18 or over. Optional: your firm, and what you would like to know first.</td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">I want to follow along</th>
@@ -145,11 +122,15 @@
           <tbody role="rowgroup">
             <tr role="row">
               <th role="rowheader" scope="row">Our own research and product development</th>
-              <td role="cell">Answers to the two sight-related forms, if you choose “Yes” when we ask to keep them. We rely on your consent, which must be explicit for health information where the law requires it. The form tells you this before you continue, and the email it writes says that you agree. You give your consent by sending it.</td>
+              <td role="cell">Answers to the two sight-related forms, if you choose “Yes” when we ask to keep them. We rely on your consent, which must be explicit for health information where the law requires it. The form asks you to tick a box to agree, and the email it writes says that you do. We receive nothing until you send it.</td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">Following your choice, if you choose “No”</th>
+              <td role="cell">We read your email to see your choice, then delete it. We do not use your answers for research or product development. We rely on the consent you give in the form.</td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">Inviting you to try TaskSight</th>
-              <td role="cell">Your name, email and answers about trying the app, if you ask to take part. The app is only available through TestFlight, and we need your name and email to invite you. We rely on your consent.</td>
+              <td role="cell">Your name, email and answers about trying the app, if you ask to take part. The app is only available through TestFlight, and we need your name and email to invite you. If you support someone, we use your name and email to arrange the invitation with you, and ask for theirs only if they agree. We rely on your consent.</td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">Considering you for a job</th>
@@ -194,7 +175,7 @@
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">Sight-related forms, “Yes”</th>
-              <td role="cell">24 months, or until you withdraw your consent if that is sooner.</td>
+              <td role="cell">24 months from the day we receive your answers, or until you withdraw your consent if that is sooner.</td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">Job enquiries, “No”</th>
@@ -202,7 +183,7 @@
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">Job enquiries, “Yes”</th>
-              <td role="cell">12 months</td>
+              <td role="cell">12 months from the day we receive your enquiry.</td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">Partner, investor and other emails</th>
@@ -216,7 +197,7 @@
         <p>Email is not always protected from end to end, and no way of sending or storing information is completely secure. Our mailbox is protected by two-factor login, and only the founder has access to it.</p>
 
         <h2 id="rights">Your choices and rights</h2>
-        <p>You can skip any optional question, and you can withdraw consent at any time. Withdrawing it does not affect what we did before.</p>
+        <p>You can skip any optional question, and you can withdraw consent at any time by emailing <a href="mailto:privacy@zoistudio.tech?subject=Withdraw%20consent">privacy@zoistudio.tech</a>. Withdrawing it does not affect what we did before.</p>
         <p>Depending on where you live, you may also have the right to:</p>
         <ul>
           <li>ask whether we hold information about you, and get a copy</li>
@@ -242,10 +223,10 @@
 
         <h3>United States</h3>
         <p>Your rights depend on your state. Where state law gives you the right to know about, correct or delete your information, or to appeal our decision, you can use it by emailing us. You can also contact your state’s attorney general.</p>
-        <p>Washington and some other states have specific laws on consumer health data. This policy explains what health information we collect, why, and who handles it. You can ask us for a copy, ask us to delete it, or withdraw your consent.</p>
+        <p>Washington and some other states have specific laws on consumer health data. Our <a href="health-data.html">Consumer Health Data Policy</a> explains what we collect, why, who handles it, and how to use your rights and appeal.</p>
 
         <h3>Canada</h3>
-        <p>You can ask to see or correct your information, and withdraw consent subject to legal limits. The person responsible for our privacy practices is Keshav Rungta, Founder, at <a href="mailto:privacy@zoistudio.tech">privacy@zoistudio.tech</a>. You can complain to the <a href="https://www.priv.gc.ca/en/report-a-concern/">Office of the Privacy Commissioner of Canada</a> or, where it applies, your provincial regulator. In Quebec, that is the Commission d’accès à l’information. This policy is in English. If you need it in French, email us.</p>
+        <p>You can ask to see or correct your information, and withdraw consent subject to legal limits. The person responsible for our privacy practices is Keshav Rungta, Founder, at <a href="mailto:privacy@zoistudio.tech">privacy@zoistudio.tech</a>. You can complain to the <a href="https://www.priv.gc.ca/en/report-a-concern/">Office of the Privacy Commissioner of Canada</a> or, where it applies, your provincial regulator. In Quebec, that is the <span lang="fr">Commission d’accès à l’information</span>. This policy is in English. If you need it in French, email us.</p>
 
         <h3>India</h3>
         <p>You can ask to review or correct your information, and withdraw consent. India’s Digital Personal Data Protection Act is being introduced in stages, with most duties due to start in May 2027. You will be able to use the rights it gives you as they take effect. Our grievance officer is Keshav Rungta, Founder, at <a href="mailto:privacy@zoistudio.tech">privacy@zoistudio.tech</a>.</p>
@@ -257,10 +238,10 @@
         <p>We use your information for the purposes listed under <a href="#why">Why we use it</a>. Where Japanese law applies, you can ask us to disclose, correct or stop using it, and consent is generally needed to collect health information such as medical history. Your information is handled outside Japan, as described under <a href="#where">Where it is stored</a>. You can also contact the <a href="https://www.ppc.go.jp/en/">Personal Information Protection Commission</a>.</p>
 
         <h3>Australia</h3>
-        <p>You can ask to see or correct your information. It is likely to be handled outside Australia, in the countries listed under <a href="#where">Where it is stored</a>. Please complain to us first. If we have not replied within 30 days, or you are unhappy with our reply, you may be able to complain to the <a href="https://www.oaic.gov.au/privacy/privacy-complaints">Office of the Australian Information Commissioner</a>.</p>
+        <p>You can ask to see or correct your information. It is likely to be handled outside Australia: in India, and in other countries where our email providers operate. <a href="#where">Where it is stored</a> explains more. Please complain to us first. If we have not replied within 30 days, or you are unhappy with our reply, you may be able to complain to the <a href="https://www.oaic.gov.au/privacy/privacy-complaints">Office of the Australian Information Commissioner</a>.</p>
 
         <h2 id="children">Children</h2>
-        <p>Our forms are meant for people aged 18 or over. If you are younger, please do not send us your information. If you think someone under 18 has, tell us so we can delete it.</p>
+        <p>Our forms are for people aged 18 or over, and ask you to confirm that you are. If you are younger, please do not send us your information. If you think someone under 18 has, tell us so we can delete it.</p>
 
         <h2 id="changes">Changes to this policy</h2>
         <p>We will post any new version here and change the date at the top. If a change is important and we still hold your information, we will email you about it.</p>
@@ -269,8 +250,13 @@
   </main>
 
   <footer class="footer">
+    <p class="footer-links">
+      <a href="privacy.html" aria-current="page">Privacy policy</a>
+      <a href="health-data.html">Consumer Health Data Policy</a>
+      <a href="terms.html">Terms of use</a>
+      <a href="accessibility.html">Accessibility</a>
+    </p>
     <p>ZoiStudio</p>
-    <p class="footer-links"><a href="privacy.html" aria-current="page">Privacy policy</a></p>
     <p>© 2026 ZoiStudio. All rights reserved.</p>
   </footer>
 

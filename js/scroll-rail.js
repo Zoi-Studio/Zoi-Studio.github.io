@@ -47,6 +47,23 @@
     });
   }
 
+  // Where the names are chips lying over the page, Escape puts them away until the pointer or focus moves on.
+  var chips = window.matchMedia('(max-width: 88.74875em)'); // as in css/site.css
+  function putAway(away) {
+    stops.forEach(function (s) {
+      var name = s.link.querySelector('span');
+      name.style.opacity = away ? '0' : '';
+      name.style.pointerEvents = away ? 'none' : '';
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && chips.matches && rail.matches(':hover, :focus-within')) putAway(true);
+  });
+  ['pointerleave', 'focusin', 'focusout'].forEach(function (type) {
+    rail.addEventListener(type, function () { putAway(false); });
+  });
+  chips.addEventListener('change', function () { putAway(false); });
+
   var timer = 0;
   window.addEventListener('scroll', function () {
     update();

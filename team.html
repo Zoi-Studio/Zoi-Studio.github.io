@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZoiStudio — Meet the Team</title>
-  <meta name="description" content="Meet the team behind ZoiStudio: founder Keshav Rungta and our past STEM Lab interns.">
+  <meta name="description" content="Meet Keshav Rungta, the founder of ZoiStudio.">
   <!-- Crossfade between pages. Inline: Chrome can skip the fade if this waits for the stylesheet. -->
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <link rel="stylesheet" href="css/site.css">
@@ -20,59 +20,26 @@
     </nav>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="hero hero--team">
       <h1>Meet the team</h1>
       <p class="lede">The people behind ZoiStudio.</p>
     </section>
 
-    <section class="section section--muted">
-      <p class="team-label team-label--solo">The Team</p>
+    <section class="section section--muted" aria-labelledby="team-title">
+      <p class="team-label team-label--solo" id="team-title">The Team</p>
       <div class="team-card team-card--founder">
         <p class="team-role">Founder</p>
-        <img class="team-avatar" src="Assets/Images/keshav-rungta.jpg" alt="Keshav Rungta" width="400" height="400">
+        <img class="team-avatar" src="Assets/Images/keshav-rungta.jpg" alt="Keshav Rungta in a white cap and dark sunglasses, with the sea and a cloudy sky behind" width="400" height="400">
         <h2>Keshav Rungta</h2>
         <p class="team-role">Ex Apple · MS &amp; BS, UC San Diego</p>
         <p class="team-bio">Keshav is an ML engineer who spent 4 years building and shipping the first spatial computer, the Apple Vision Pro. His experience in 3D spatial computing and understanding of sensor fusion is at the core of ZoiStudio’s work: helping blind and low-vision people find, reach and read the things around them.</p>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="join" aria-labelledby="join-title">
       <div class="center">
-        <p class="team-label">Past Interns</p>
-        <h2>STEM Lab</h2>
-      </div>
-      <ul class="team-grid">
-        <li class="team-card">
-          <div class="team-avatar" aria-hidden="true">AM</div>
-          <h3>Aryansh Moonka</h3>
-        </li>
-        <li class="team-card">
-          <div class="team-avatar" aria-hidden="true">TM</div>
-          <h3>Tiara Mongia</h3>
-        </li>
-        <li class="team-card">
-          <div class="team-avatar" aria-hidden="true">AG</div>
-          <h3>Advik Gupta</h3>
-        </li>
-        <li class="team-card">
-          <div class="team-avatar" aria-hidden="true">AJ</div>
-          <h3>Amani Jain</h3>
-        </li>
-        <li class="team-card">
-          <div class="team-avatar" aria-hidden="true">UM</div>
-          <h3>Uddhav Mehta</h3>
-        </li>
-        <li class="team-card">
-          <div class="team-avatar" aria-hidden="true">NG</div>
-          <h3>Nimai Goenka</h3>
-        </li>
-      </ul>
-    </section>
-
-    <section class="section section--muted" id="join">
-      <div class="center">
-        <p class="team-label">Join the Team</p>
+        <p class="team-label" id="join-title">Join the Team</p>
         <h2>We’d love to hear from you</h2>
         <p>Whether you’re a researcher, engineer or designer, if you believe the world should be more accessible, we’d love to see your work. We’re hiring full-time.</p>
         <p><a class="team-email" href="index.html#join">Show us your work</a></p>
@@ -81,8 +48,13 @@
   </main>
 
   <footer class="footer">
+    <p class="footer-links">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="health-data.html">Consumer Health Data Policy</a>
+      <a href="terms.html">Terms of use</a>
+      <a href="accessibility.html">Accessibility</a>
+    </p>
     <p>ZoiStudio</p>
-    <p class="footer-links"><a href="privacy.html">Privacy policy</a></p>
     <p>© 2026 ZoiStudio. All rights reserved.</p>
   </footer>
 

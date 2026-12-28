@@ -1,7 +1,8 @@
-/* The feature cards. Pointing at a stack (or tapping it) lines its two cards up, and
+/* The feature cards. Pointing at a stack (or tapping it, or reaching its link with the keyboard) lines its two cards up, and
  * the front one clears so the back one shows through: the glasses are found, to a little confetti,
  * or the letter is read. The VoiceOver stack shows VoiceOver reading the page: its focus box starts there, jumps back
- * along the cards, setting each one off as it lands, and returns, while the stack says each one's title. The movement itself is in css/site.css, under .is-aligned. */
+ * along the cards, setting each one off as it lands, and returns, while the stack says each one's title. The movement itself is in css/site.css, under .is-aligned. Escape puts the cards back.
+ * With reduced motion, VoiceOver's focus box stays on its own card. */
 (function () {
   'use strict';
 
@@ -55,6 +56,7 @@
     }
 
     function read(i) {
+      if (reduced.matches) i = 0;            // no tour, also if the setting changes during one
       var card = cards[i];
       var there = card.querySelector('.stack');
       var tile = there.querySelector('.tile');
@@ -69,7 +71,7 @@
         box.getBoundingClientRect();         // settle on the first card before the glide is switched on
         box.classList.add('is-on');
       }
-      if (i < cards.length - 1) timer = setTimeout(read, READING, i + 1);
+      if (!reduced.matches && i < cards.length - 1) timer = setTimeout(read, READING, i + 1);
     }
 
     return function (on) {
@@ -86,6 +88,8 @@
 
   document.querySelectorAll('.stack--live').forEach(function (stack) {
     var timer;
+    var over = false, focused = false;       // the pointer is on the stack, keyboard focus is on its link
+    var link = stack.closest('a');
     var speak = stack.hasAttribute('data-voiceover') && voiceOver(stack);
 
     function align(on) {
@@ -96,10 +100,22 @@
       if (speak) speak(on);
     }
 
-    aligners.set(stack, align);
+    // When VoiceOver moves on, a stack that is pointed at or focused stays as it is
+    aligners.set(stack, function (on) { align(on || over || focused); });
 
-    stack.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') align(true); });
-    stack.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') align(false); });
+    stack.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') align(over = true); });
+    stack.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') { over = false; align(focused); } });
+    // The contact cards already do this in css/site.css. A click or a tap gives no :focus-visible, so it changes nothing here
+    if (link && !link.closest('.contact-cards')) {
+      link.addEventListener('focus', function () { if (link.matches(':focus-visible')) align(focused = true); });
+      link.addEventListener('blur', function () { if (focused) { focused = false; align(over); } });
+    }
+    // Escape puts the cards back until they are pointed at or focused again. In a form, Escape only closes the form
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      over = focused = false;
+      align(false);
+    });
     // A finger has no hover: a tap lines the cards up, and a tap anywhere else lets them go
     document.addEventListener('pointerup', function (e) {
       if (e.pointerType === 'touch') align(stack.contains(e.target) && !stack.classList.contains('is-aligned'));

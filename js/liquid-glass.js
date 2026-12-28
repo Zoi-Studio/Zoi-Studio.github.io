@@ -37,6 +37,7 @@
   var DISPERSION = 0.05; // how much less green and blue bend than red
   var DRAG_START = 5;    // px the pointer must move before a press becomes a drag
   var FOLD_SCROLL = 150; // px of scrolling that folds the bar into the menu button
+  var FOLDED = 52;       // the menu button's size at most, px: one row of the bar, which enlarged text wraps to more
 
   var root = document.documentElement;
   // Smooth scrolling for in-page links only, not for arriving at a #section.
@@ -79,7 +80,9 @@
   menu.type = 'button';
   menu.className = 'nav-menu';
   menu.setAttribute('aria-label', 'Menu');
-  menu.setAttribute('aria-expanded', 'false'); // it is only there while the bar is folded
+  menu.setAttribute('aria-expanded', 'false'); // drawFold() keeps this up to date
+  if (!nav.id) nav.id = 'site-nav';            // set after copyLabels(), so the copies don't repeat it
+  menu.setAttribute('aria-controls', nav.id);
   menu.innerHTML = '<span></span><span></span><span></span>';
   var menuLines = menu.children;
   nav.parentNode.insertBefore(menu, nav.nextSibling);
@@ -129,6 +132,7 @@
   var lift = { at: 0, v: 0, to: 0 };    // 0 = flat pill, 1 = raised lens
   var fold = { at: 0, v: 0, to: 0 };    // 0 = the whole bar, 1 = the menu button
   var following = false;                // the fold is led by the scroll
+  var opened = false;                   // the menu button unfolded the bar, so Escape folds it again
   var pressed = false, dragging = false;
   var frame = 0, last = 0;
 
@@ -182,18 +186,24 @@
     var m = clamp(fold.at);
     if (reducedMotion.matches) m = Math.round(m);
     var past = reducedMotion.matches ? 0 : fold.at - m; // the spring's overshoot
-    var w = bar.width + (bar.height - bar.width) * m;
+    var button = Math.min(bar.height, FOLDED);
+    var w = bar.width + (button - bar.width) * m;
+    var h = bar.height + (button - bar.height) * m;
     // The glass bulges as it is squeezed, and wobbles when it springs into place.
     var bulge = 1 + 0.1 * Math.sin(Math.PI * m);
     var wobble = 1 - past * 0.8;
 
-    box(bg, w, bar.height);
+    box(bg, w, h);
     bg.style.transform = 'translate(' + (bar.right - w) + 'px,' + bar.top + 'px) scale(' +
       (1 + 0.012 * up) * (m > 0.5 ? wobble : 1) + ',' + (1 + 0.05 * up) * bulge * wobble + ')';
+    if (button < bar.height) {     // several rows: the button is lower than the bar, so it needs its own map
+      if (m === 1) drawBarMap(button, button, button / 2);
+      else drawBarMap(bar.width, bar.height, bar.radius);
+    }
     fitBarMap(w);
 
     var icon = clamp((m - 0.4) / 0.6);
-    menu.style.transform = 'translate(' + (bar.right - bar.height) + 'px,' + bar.top + 'px) scale(' + wobble + ')';
+    menu.style.transform = 'translate(' + (bar.right - button) + 'px,' + bar.top + 'px) scale(' + wobble + ')';
     menu.style.opacity = icon;
     menu.style.visibility = m > 0.5 ? 'visible' : 'hidden';
     // The name sits as far from the left edge as the button does from the right.
@@ -206,20 +216,23 @@
     }
 
     nav.style.pointerEvents = m > 0.02 ? 'none' : '';
-    var folded = m === 1 && fold.to === 1;
+    // With reduced motion there is no halfway: the links go as soon as the button shows.
+    var folded = m === 1 && (fold.to === 1 || reducedMotion.matches);
     if (folded !== root.classList.contains('nav-folded')) {
-      var focused = nav.contains(document.activeElement) ? document.activeElement : null;
+      var focused = document.activeElement;
       var ring = !!focused && focused.matches(':focus-visible');
       root.classList.toggle('nav-folded', folded); // hides the links, so focus must move on
-      if (folded && focused) menu.focus({ preventScroll: true, focusVisible: ring });
-      if (!folded && document.activeElement === home) {
-        targets[0].focus({ preventScroll: true, focusVisible: home.matches(':focus-visible') });
-      }
+      if (folded) opened = false;
+      if (folded && nav.contains(focused)) menu.focus({ preventScroll: true, focusVisible: ring });
+      // Unfolding hides the button and the name instead.
+      if (!folded && focused === home) targets[0].focus({ preventScroll: true, focusVisible: ring });
+      if (!folded && focused === menu) currentItem().focus({ preventScroll: true, focusVisible: ring });
     }
+    menu.setAttribute('aria-expanded', String(!folded));
 
     var s = w / bar.width;
     var labels = clamp(1 - m / 0.6);
-    var move = m ? 'translate(' + bar.right * (1 - s) + 'px,' + (bar.top + bar.height / 2) * (1 - s) + 'px) scale(' + s + ') ' : '';
+    var move = m ? 'translate(' + bar.right * (1 - s) + 'px,' + (bar.top + h / 2 - (bar.top + bar.height / 2) * s) + 'px) scale(' + s + ') ' : '';
     [base, tint].forEach(function (el) {
       el.style.transform = move;
       el.style.opacity = labels;
@@ -417,14 +430,26 @@
     clearTimeout(foldTimer);
     fold.to = 0;
     following = false;
+    var ring = menu.matches(':focus-visible');
     root.classList.remove('nav-folded');
-    currentItem().focus({ preventScroll: true, focusVisible: menu.matches(':focus-visible') });
+    opened = true;
+    currentItem().focus({ preventScroll: true, focusVisible: ring });
+    wake();
+  });
+  // Escape folds the bar the button opened. drawFold() then takes focus back to the button.
+  nav.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !opened || !phone.matches) return;
+    clearTimeout(foldTimer);
+    fold.to = 1;
+    following = false;
     wake();
   });
 
   home.addEventListener('click', function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // opens elsewhere
     e.preventDefault();            // keep "#" out of the address
+    // Safari does not focus a clicked link. From here drawFold() takes focus on to the bar's first link.
+    home.focus({ preventScroll: true, focusVisible: home.matches(':focus-visible') });
     window.scrollTo(0, 0);         // smooth, by way of .smooth-scroll
   });
 
@@ -542,6 +567,12 @@
     });
   }
 
+  function drawBarMap(w, h, r) {
+    var key = BAR.key;
+    drawMap(BAR, w, h, r);
+    if (BAR.key !== key) BAR.width = 0; // a new map: have fitBarMap() fit it again
+  }
+
   // The bar's map is shown as a left and a right half, each cropped from the middle. So
   // the rounded ends keep their shape as the bar folds, without redrawing the map.
   function fitBarMap(w) {
@@ -574,8 +605,10 @@
     size.w = tab.width;
     size.h = tab.height;
     var barRadius = Math.min(parseFloat(getComputedStyle(nav).borderTopLeftRadius) || 0, bar.height / 2);
-    box(menu, bar.height, bar.height);
-    home.style.height = bar.height + 'px';
+    bar.radius = barRadius;
+    var button = Math.min(bar.height, FOLDED);
+    box(menu, button, button);
+    home.style.height = button + 'px';
     bg.style.borderRadius = barRadius + 'px';
     box(lens, size.w + GROW_X, size.h + GROW_Y);
     drawMap(BAR, bar.width, bar.height, barRadius);

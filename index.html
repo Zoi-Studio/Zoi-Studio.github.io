@@ -21,31 +21,37 @@
   </header>
   <!-- Where you are on this page; js/scroll-rail.js fills the line -->
   <nav class="rail" aria-label="On this page">
-    <ol>
+    <ol role="list">
       <li><a href="#app"><span>TaskSight</span></a></li>
       <li><a href="#faq"><span>FAQ</span></a></li>
       <li><a href="#contact"><span>Get In Touch</span></a></li>
     </ol>
   </nav>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="hero">
       <div class="hero-canvas-wrap" aria-hidden="true"><canvas></canvas></div>
       <div class="hero-inner">
         <div>
           <h1>Where did I put my cup?</h1>
           <div class="hero-body">
-            <p class="lede">TaskSight is an iPhone app for blind and low-vision <br>people. Tell it what you’re looking for, and it talks <br>you there. Point it at a page, and it reads.</p>
+            <!-- The line breaks here show on wide screens (css/site.css). Not <br>: VoiceOver would stop at every line -->
+            <p class="lede">TaskSight is an iPhone app for blind and low-vision
+              people. Tell it what you’re looking for, and it talks
+              you there. Point it at a page, and it reads.</p>
             <div class="hero-cta"><a class="hero-btn" href="mailto:hello@zoistudio.tech?subject=I%20want%20to%20try%20TaskSight">Ask to try it</a></div>
+            <p class="small">TaskSight is a prototype and can make mistakes. Don’t rely on it to avoid hazards, read medication labels or in an emergency.</p>
           </div>
         </div>
         <div class="phone-show">
           <div class="phone">
             <div class="island"></div>
             <div class="screen"><video id="appVideo" role="img" aria-label="Video of the TaskSight app. In a living room, it guides someone to an object and pauses when their hand is on it, then reads a parcel label aloud, scans two pages and reads them back." src="Assets/Video/tasksight.mp4" poster="Assets/Video/tasksight.jpg" width="560" height="1196" muted loop playsinline preload="none"></video><div class="glare"></div>
-              <button type="button" class="phone-play" id="appPlay" aria-label="Play video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+              <button type="button" class="phone-play" id="appPlay" aria-label="Play animations" hidden><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3v13H7zM14 5.5h3v13h-3z"/></svg></button>
             </div>
           </div>
+          <!-- Seen only when it has keyboard focus -->
+          <a class="sr-only sr-only-focusable" href="accessibility.html#video-transcript">Read a transcript of the video</a>
           <p class="phone-say" id="appSay" aria-hidden="true"></p>
         </div>
       </div>
@@ -66,10 +72,11 @@
           <h3>Find what you need</h3>
         </a></article>
         <article><a href="demo.html?feature=read" aria-label="Read what’s in front of you: see the demo">
+          <!-- Beethoven’s letter about losing his hearing. The quote is our own translation: “der troz allen Hindernissen der Natur, doch noch alles gethan, was in seinem Vermögen stand” -->
           <div class="stack stack--live" aria-hidden="true">
-            <div class="tile tile--back letter"><b>Letter from Birmingham Jail</b><small>16 April 1963</small><p>My Dear Fellow Clergymen:</p><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="tile tile--back letter"><b>Beethoven’s Heiligenstadt Testament</b><small>6 October 1802</small><p>For my brothers,</p><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 8.5h10M7 12h10M7 15.5h6"/></svg><span>The letter on the table, read aloud.</span></div>
-            <p class="letter-quote">“Injustice anywhere is a threat to justice everywhere.”</p>
+            <p class="letter-quote">“Despite all the obstacles of nature, he still did everything in his power.”</p>
           </div>
           <h3>Read what’s in front of you</h3>
         </a></article>
@@ -87,8 +94,8 @@
         <div class="faq">
           <details><summary>Can I use it today?</summary><p>We are still in the prototyping stage. Get in touch with us and tell us about your use cases and the challenges you face on a day-to-day basis, and we can add you to the TestFlight.</p></details>
           <details><summary>What devices does the application support?</summary><p>Right now we only support iPhones with LiDAR. We are working to expand compatibility to other devices. Please stay tuned for updates.</p></details>
-          <details><summary>Does my camera feed leave my phone?</summary><p>No. TaskSight processes your camera feed on your iPhone, and we don’t collect your images. While the app is in testing, Apple’s TestFlight shares crash logs and basic usage information with us, such as how often you open the app.</p></details>
-          <details><summary>Does it replace a cane or a guide dog?</summary><p>No. TaskSight is not a mobility aid and should not be used as one.</p></details>
+          <details><summary>Does my camera feed leave my phone?</summary><p>No. TaskSight processes your camera feed on your iPhone, and we don’t collect your images. While the app is in testing, Apple’s TestFlight shares crash logs and basic usage information with us, such as how often you open the app. The app also uses a Google library for hand tracking, which may send usage logs to Google.</p></details>
+          <details><summary>Does it replace a cane or a guide dog?</summary><p>No. TaskSight is not a mobility aid and should not be used as one. It can miss an object, point you to the wrong one or misread text. Don’t rely on it to avoid hazards, read medication labels or in an emergency.</p></details>
         </div>
       </div>
     </section>
@@ -99,11 +106,11 @@
         <h2 id="contact-title">Tell us how we can help</h2>
       </div>
       <!-- The same stacks as in the TaskSight section; the envelope on the back card says that each one is a way to write to us. Each opens its form at the end of the page -->
-      <ul class="features contact-cards">
+      <ul class="features contact-cards" role="list">
         <li><a data-ask="ask" href="mailto:hello@zoistudio.tech?subject=I%20want%20to%20try%20TaskSight" aria-labelledby="try-title try-text">
           <div class="stack stack--live">
-            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104"><rect class="inside" x="2" y="42" width="84" height="60" rx="7"/><path class="flap" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M4.05 44.05 39 71a8 8 0 0 0 10 0L83.95 44.05A7 7 0 0 1 86 49V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V49A7 7 0 0 1 4.05 44.05Z"/><path class="flap flap--shut" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/></svg></div>
-            <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/></svg><span id="try-text">Try the app and tell me where it fails you.</span></div>
+            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104" aria-hidden="true"><rect class="inside" x="2" y="42" width="84" height="60" rx="7"/><path class="flap" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M4.05 44.05 39 71a8 8 0 0 0 10 0L83.95 44.05A7 7 0 0 1 86 49V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V49A7 7 0 0 1 4.05 44.05Z"/><path class="flap flap--shut" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/></svg></div>
+            <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/></svg><span id="try-text">Try the app and tell me where it fails you.</span></div>
           </div>
           <h3 id="try-title">I’m blind or have low vision</h3>
         </a>
@@ -112,8 +119,8 @@
         </li>
         <li><a data-ask="care" href="mailto:hello@zoistudio.tech?subject=I%20support%20someone%20with%20low%20vision" aria-labelledby="support-title support-text">
           <div class="stack stack--live">
-            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104"><rect class="inside" x="2" y="42" width="84" height="60" rx="7"/><path class="flap" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M4.05 44.05 39 71a8 8 0 0 0 10 0L83.95 44.05A7 7 0 0 1 86 49V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V49A7 7 0 0 1 4.05 44.05Z"/><path class="flap flap--shut" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/></svg></div>
-            <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.3a5 5 0 0 1 3.5 4.7v1"/></svg><span id="support-text">Clinicians, mobility trainers, family.</span></div>
+            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104" aria-hidden="true"><rect class="inside" x="2" y="42" width="84" height="60" rx="7"/><path class="flap" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M4.05 44.05 39 71a8 8 0 0 0 10 0L83.95 44.05A7 7 0 0 1 86 49V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V49A7 7 0 0 1 4.05 44.05Z"/><path class="flap flap--shut" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/></svg></div>
+            <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.3a5 5 0 0 1 3.5 4.7v1"/></svg><span id="support-text">Clinicians, mobility trainers, family.</span></div>
           </div>
           <h3 id="support-title">I support someone who is</h3>
         </a>
@@ -122,8 +129,8 @@
         </li>
         <li id="join"><a data-ask="build" href="mailto:recruiting@zoistudio.tech?subject=About%20ZoiStudio" aria-labelledby="build-title build-text">
           <div class="stack stack--live">
-            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104"><rect class="inside" x="2" y="42" width="84" height="60" rx="7"/><path class="flap" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M4.05 44.05 39 71a8 8 0 0 0 10 0L83.95 44.05A7 7 0 0 1 86 49V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V49A7 7 0 0 1 4.05 44.05Z"/><path class="flap flap--shut" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/></svg></div>
-            <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg><span id="build-text">Researchers, engineers, partners, investors.</span></div>
+            <div class="tile tile--back"><svg class="envelope" viewBox="0 0 88 104" aria-hidden="true"><rect class="inside" x="2" y="42" width="84" height="60" rx="7"/><path class="flap" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/><g class="note"><rect x="13" y="24" width="62" height="56" rx="4"/><path d="M23 36h26M23 45h42M23 54h42"/></g><path class="pocket" d="M4.05 44.05 39 71a8 8 0 0 0 10 0L83.95 44.05A7 7 0 0 1 86 49V95a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V49A7 7 0 0 1 4.05 44.05Z"/><path class="flap flap--shut" d="M4.05 44.05 39 9a8 8 0 0 1 10 0L83.95 44.05"/></svg></div>
+            <div class="tile"><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path style="fill: var(--cream); stroke: none" transform="translate(12 12) rotate(45) scale(.95) translate(-13.78 -9.69)" d="M20.6 2.4h-1.4a.8.8 0 0 0-.8.8v.9h-1.6c-.7-.8-1.5-1.1-2.6-1.1h-2.4c-4 0-7 2.2-8.4 6.4 2.5-1.9 5.2-2.3 8.2-1.4h.8l-.5 12.4a2.1 2.1 0 0 0 4.2 0L15.6 8h.4c.3-.6.5-.9.8-1.1h1.6v.9a.8.8 0 0 0 .8.8h1.4a.8.8 0 0 0 .8-.8V3.2a.8.8 0 0 0-.8-.8z"/></svg><span id="build-text">Researchers, engineers, partners, investors.</span></div>
           </div>
           <h3 id="build-title">I want to help build it</h3>
         </a>
@@ -139,8 +146,13 @@
   </main>
 
   <footer class="footer">
+    <p class="footer-links">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="health-data.html">Consumer Health Data Policy</a>
+      <a href="terms.html">Terms of use</a>
+      <a href="accessibility.html">Accessibility</a>
+    </p>
     <p>ZoiStudio</p>
-    <p class="footer-links"><a href="privacy.html">Privacy policy</a></p>
     <p>© 2026 ZoiStudio. All rights reserved.</p>
   </footer>
 
@@ -152,21 +164,22 @@
       <div class="ask-scroll">
         <form novalidate>
           <h2 id="ask-title" tabindex="-1" autofocus>Tell us about your day</h2>
-          <p>Your answers shape what we build next. Only your name, your email and the last question are required. This form is for adults, 18 or over.</p>
+          <p>Your answers shape what we build next. Only your name, your email and the permissions at the end are required.</p>
 
           <h3>About you</h3>
           <div class="ask-field">
             <label for="ask-name">Your name (required)</label>
-            <input id="ask-name" name="name" type="text" autocomplete="name" required aria-describedby="ask-name-error">
+            <input id="ask-name" name="name" type="text" autocomplete="name" required>
             <p class="ask-error" id="ask-name-error" hidden>Enter your name.</p>
           </div>
           <div class="ask-field">
             <label for="ask-email">Your email (required)</label>
-            <input id="ask-email" name="email" type="email" autocomplete="email" required aria-describedby="ask-email-error">
+            <input id="ask-email" name="email" type="email" autocomplete="email" required>
             <p class="ask-error" id="ask-email-error" hidden>Enter a full email address, like name@example.com.</p>
           </div>
 
           <h3>Your day</h3>
+          <p>Please leave out medical records and anything else you’d rather not email.</p>
           <div class="ask-field">
             <label for="ask-difficult">What is difficult to do because of your sight?</label>
             <p class="ask-hint" id="ask-difficult-hint">At home or outside. For example, finding something you put down, reading your post, or shopping.</p>
@@ -189,13 +202,13 @@
           </div>
 
           <h3>Trying TaskSight</h3>
-          <fieldset class="ask-field">
+          <fieldset class="ask-field" role="radiogroup">
             <legend>Would you try the app and fill in a short feedback form once a week?</legend>
             <label class="ask-choice"><input type="radio" name="try" value="Yes"><span>Yes</span></label>
             <label class="ask-choice"><input type="radio" name="try" value="Maybe, wants to know more"><span>Maybe, tell me more first</span></label>
             <label class="ask-choice"><input type="radio" name="try" value="No"><span>No</span></label>
           </fieldset>
-          <fieldset class="ask-field">
+          <fieldset class="ask-field" role="radiogroup">
             <legend>Do you have an iPhone with LiDAR?</legend>
             <label class="ask-choice"><input type="radio" name="iphone" value="Yes"><span>Yes. It’s a Pro or Pro Max, iPhone 12 or later</span></label>
             <label class="ask-choice"><input type="radio" name="iphone" value="No, a different iPhone"><span>No, I have a different iPhone</span></label>
@@ -204,15 +217,23 @@
           </fieldset>
 
           <h3>Your permission</h3>
-          <fieldset class="ask-field" aria-describedby="ask-keep-hint">
+          <fieldset class="ask-field" role="radiogroup" aria-required="true" aria-describedby="ask-keep-hint">
             <legend>May we keep your answers? (required)</legend>
             <p class="ask-hint" id="ask-keep-hint">We need your name and email to invite you to try the app. If you choose no, we’ll delete them and can’t send an invitation.</p>
-            <label class="ask-choice"><input type="radio" name="keep" value="Yes" aria-describedby="ask-keep-error" required><span>Yes. Keep them for ZoiStudio’s own research and product development</span></label>
-            <label class="ask-choice"><input type="radio" name="keep" value="No, delete within a week" aria-describedby="ask-keep-error" required><span>No. Delete everything I’ve sent, including my name and email, within a week</span></label>
+            <label class="ask-choice"><input type="radio" name="keep" value="Yes" required><span>Yes. Keep them for ZoiStudio’s own research and product development</span></label>
+            <label class="ask-choice"><input type="radio" name="keep" value="No, delete" required><span>No. Delete everything I’ve sent, including my name and email</span></label>
             <p class="ask-error" id="ask-keep-error" hidden>Choose yes or no.</p>
           </fieldset>
 
-          <p class="small">Your answers may include health information. By sending us the email, you agree to us using it as our <a href="privacy.html" target="_blank">privacy policy (opens in a new tab)</a> describes. You can change your mind at any time.</p>
+          <p class="small">Your answers may include health information. Our <a href="privacy.html" target="_blank">privacy policy (opens in a new tab)</a> explains how we use it and how to change your mind.</p>
+          <div class="ask-field">
+            <label class="ask-choice"><input type="checkbox" name="health" value="Yes" required><span>I agree to ZoiStudio using the health information in my answers (required)</span></label>
+            <p class="ask-error" id="ask-health-error" hidden>Tick this box so we can use your answers.</p>
+          </div>
+          <div class="ask-field">
+            <label class="ask-choice"><input type="checkbox" name="adult" value="Yes" required><span>I am 18 or over (required)</span></label>
+            <p class="ask-error" id="ask-adult-error" hidden>Tick this box to confirm you are 18 or over.</p>
+          </div>
           <button type="submit" class="ask-send">Put my answers in an email</button>
           <p class="small">This opens your email app with everything filled in. Nothing reaches us until you press send there.</p>
         </form>
@@ -228,21 +249,22 @@
       <div class="ask-scroll">
         <form novalidate>
           <h2 id="care-title" tabindex="-1" autofocus>Tell us about the person you support</h2>
-          <p>Your answers shape what we build next. Only your name, your email and the last question are required. If you support more than one person, tell us what comes up most often. Please leave out their names. This form is for adults, 18 or over.</p>
+          <p>Your answers shape what we build next. Only your name, your email and the permissions at the end are required. If you support more than one person, tell us what comes up most often. Please leave out their names.</p>
 
           <h3>About you</h3>
           <div class="ask-field">
             <label for="care-name">Your name (required)</label>
-            <input id="care-name" name="name" type="text" autocomplete="name" required aria-describedby="care-name-error">
+            <input id="care-name" name="name" type="text" autocomplete="name" required>
             <p class="ask-error" id="care-name-error" hidden>Enter your name.</p>
           </div>
           <div class="ask-field">
             <label for="care-email">Your email (required)</label>
-            <input id="care-email" name="email" type="email" autocomplete="email" required aria-describedby="care-email-error">
+            <input id="care-email" name="email" type="email" autocomplete="email" required>
             <p class="ask-error" id="care-email-error" hidden>Enter a full email address, like name@example.com.</p>
           </div>
 
           <h3>Their day</h3>
+          <p>Please leave out medical records and anything else you’d rather not email.</p>
           <div class="ask-field">
             <label for="care-difficult">What is difficult for them to do because of their sight?</label>
             <p class="ask-hint" id="care-difficult-hint">At home or outside. For example, finding something they put down, reading their post, or shopping.</p>
@@ -265,13 +287,13 @@
           </div>
 
           <h3>Trying TaskSight</h3>
-          <fieldset class="ask-field">
+          <fieldset class="ask-field" role="radiogroup">
             <legend>Would they try the app and fill in a short feedback form once a week, with your help if they want it?</legend>
             <label class="ask-choice"><input type="radio" name="try" value="Yes"><span>Yes</span></label>
             <label class="ask-choice"><input type="radio" name="try" value="Maybe, wants to know more"><span>Maybe, tell me more first</span></label>
             <label class="ask-choice"><input type="radio" name="try" value="No"><span>No</span></label>
           </fieldset>
-          <fieldset class="ask-field">
+          <fieldset class="ask-field" role="radiogroup">
             <legend>Do they have an iPhone with LiDAR?</legend>
             <label class="ask-choice"><input type="radio" name="iphone" value="Yes"><span>Yes. It’s a Pro or Pro Max, iPhone 12 or later</span></label>
             <label class="ask-choice"><input type="radio" name="iphone" value="No, a different iPhone"><span>No, they have a different iPhone</span></label>
@@ -280,15 +302,23 @@
           </fieldset>
 
           <h3>Your permission</h3>
-          <fieldset class="ask-field" aria-describedby="care-keep-hint">
+          <fieldset class="ask-field" role="radiogroup" aria-required="true" aria-describedby="care-keep-hint">
             <legend>May we keep your answers? (required)</legend>
-            <p class="ask-hint" id="care-keep-hint">We need your name and email to invite them to try the app. If you choose no, we’ll delete them and can’t send an invitation.</p>
-            <label class="ask-choice"><input type="radio" name="keep" value="Yes" aria-describedby="care-keep-error" required><span>Yes. Keep them for ZoiStudio’s own research and product development</span></label>
-            <label class="ask-choice"><input type="radio" name="keep" value="No, delete within a week" aria-describedby="care-keep-error" required><span>No. Delete everything I’ve sent, including my name and email, within a week</span></label>
+            <p class="ask-hint" id="care-keep-hint">We need your name and email to arrange an invitation for them. If you choose no, we’ll delete them and can’t send an invitation.</p>
+            <label class="ask-choice"><input type="radio" name="keep" value="Yes" required><span>Yes. Keep them for ZoiStudio’s own research and product development</span></label>
+            <label class="ask-choice"><input type="radio" name="keep" value="No, delete" required><span>No. Delete everything I’ve sent, including my name and email</span></label>
             <p class="ask-error" id="care-keep-error" hidden>Choose yes or no.</p>
           </fieldset>
 
-          <p class="small">Please ask the person you support before you tell us about them. Sending the email also tells us that they agreed. Your answers may include health information. By sending us the email, you agree to us using it as our <a href="privacy.html" target="_blank">privacy policy (opens in a new tab)</a> describes. You can change your mind at any time.</p>
+          <p class="small">Please ask the person you support before you tell us about them. Your answers may include health information. Our <a href="privacy.html" target="_blank">privacy policy (opens in a new tab)</a> explains how we use it and how to change your mind.</p>
+          <div class="ask-field">
+            <label class="ask-choice"><input type="checkbox" name="health" value="Yes" required><span>I agree to ZoiStudio using the health information in my answers, and I have permission to share it (required)</span></label>
+            <p class="ask-error" id="care-health-error" hidden>Tick this box so we can use your answers.</p>
+          </div>
+          <div class="ask-field">
+            <label class="ask-choice"><input type="checkbox" name="adult" value="Yes" required><span>I am 18 or over (required)</span></label>
+            <p class="ask-error" id="care-adult-error" hidden>Tick this box to confirm you are 18 or over.</p>
+          </div>
           <button type="submit" class="ask-send">Put my answers in an email</button>
           <p class="small">This opens your email app with everything filled in. Nothing reaches us until you press send there.</p>
         </form>
@@ -304,14 +334,15 @@
       <div class="ask-scroll">
         <form novalidate>
           <h2 id="build-heading" tabindex="-1" autofocus>Help us build it</h2>
-          <p>Pick what fits, and we’ll only ask what we need. This form is for adults, 18 or over.</p>
+          <p>Pick what fits, and we’ll only ask what we need.</p>
 
-          <fieldset class="ask-field">
+          <fieldset class="ask-field" role="radiogroup" aria-required="true">
             <legend>What brings you here? (required)</legend>
             <label class="ask-choice"><input type="radio" name="path" value="work" required><span>I want to work with you</span></label>
             <label class="ask-choice"><input type="radio" name="path" value="partner" required><span>I want to partner or do research together</span></label>
             <label class="ask-choice"><input type="radio" name="path" value="invest" required><span>I’m interested in investing</span></label>
             <label class="ask-choice"><input type="radio" name="path" value="follow" required><span>I want to follow along</span></label>
+            <p class="ask-error" id="build-path-error" hidden>Choose what brings you here.</p>
           </fieldset>
 
           <div data-for="work" hidden>
@@ -324,12 +355,12 @@
           <div data-for="work partner invest" hidden>
             <div class="ask-field">
               <label for="build-name">Your name (required)</label>
-              <input id="build-name" name="name" type="text" autocomplete="name" required aria-describedby="build-name-error">
+              <input id="build-name" name="name" type="text" autocomplete="name" required>
               <p class="ask-error" id="build-name-error" hidden>Enter your name.</p>
             </div>
             <div class="ask-field">
               <label for="build-email">Your email (required)</label>
-              <input id="build-email" name="email" type="email" autocomplete="email" required aria-describedby="build-email-error">
+              <input id="build-email" name="email" type="email" autocomplete="email" required>
               <p class="ask-error" id="build-email-error" hidden>Enter a full email address, like name@example.com.</p>
             </div>
           </div>
@@ -338,7 +369,7 @@
             <div class="ask-field">
               <label for="build-link">A link to your work (required)</label>
               <p class="ask-hint" id="build-link-hint">GitHub, portfolio, personal website or an online resume. Make sure we can open it without asking for access.</p>
-              <input id="build-link" name="link" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" required aria-describedby="build-link-hint build-link-error">
+              <input id="build-link" name="link" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" required aria-describedby="build-link-hint">
               <p class="ask-error" id="build-link-error" hidden>Enter a link, like github.com/yourname.</p>
             </div>
             <div class="ask-field">
@@ -346,10 +377,10 @@
               <p class="ask-hint" id="build-curious-hint">A sentence or two is plenty.</p>
               <textarea id="build-curious" name="curious" rows="3" aria-describedby="build-curious-hint"></textarea>
             </div>
-            <fieldset class="ask-field">
+            <fieldset class="ask-field" role="radiogroup" aria-required="true">
               <legend>If this isn’t the right time, may we keep your details for future roles? (required)</legend>
-              <label class="ask-choice"><input type="radio" name="keep" value="Yes" aria-describedby="build-keep-error" required><span>Yes</span></label>
-              <label class="ask-choice"><input type="radio" name="keep" value="No, delete them once you’ve decided" aria-describedby="build-keep-error" required><span>No, delete them once you’ve decided</span></label>
+              <label class="ask-choice"><input type="radio" name="keep" value="Yes" required><span>Yes</span></label>
+              <label class="ask-choice"><input type="radio" name="keep" value="No, delete them once you’ve decided" required><span>No, delete them once you’ve decided</span></label>
               <p class="ask-error" id="build-keep-error" hidden>Choose yes or no.</p>
             </fieldset>
           </div>
@@ -361,7 +392,7 @@
             </div>
             <div class="ask-field">
               <label for="build-together">What would you like to do together? (required)</label>
-              <textarea id="build-together" name="together" rows="3" required aria-describedby="build-together-error"></textarea>
+              <textarea id="build-together" name="together" rows="3" required></textarea>
               <p class="ask-error" id="build-together-error" hidden>Tell us what you’d like to do together.</p>
             </div>
           </div>
@@ -384,6 +415,11 @@
           </div>
 
           <div data-for="work partner invest" hidden>
+            <div class="ask-field">
+              <label class="ask-choice"><input type="checkbox" name="adult" value="Yes" required><span>I am 18 or over (required)</span></label>
+              <p class="ask-error" id="build-adult-error" hidden>Tick this box to confirm you are 18 or over.</p>
+            </div>
+            <p class="small">Our <a href="privacy.html" target="_blank">privacy policy (opens in a new tab)</a> explains how we use your details.</p>
             <button type="submit" class="ask-send">Put my answers in an email</button>
             <p class="small">This opens your email app with everything filled in. Nothing reaches us until you press send there.</p>
           </div>

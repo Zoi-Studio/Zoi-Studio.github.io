@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZoiStudio — Accessibility</title>
+  <meta name="description" content="How accessible the ZoiStudio website is, what we know needs work, and how to report a problem.">
+  <!-- Crossfade between pages. Inline: Chrome can skip the fade if this waits for the stylesheet. -->
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <a class="logo" href="index.html">ZoiStudio</a>
+    <nav aria-label="Main">
+      <a href="index.html#app">TaskSight</a>
+      <a href="team.html">Team</a>
+      <a href="demo.html">See Demo</a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="section section--first">
+      <article class="policy">
+        <h1>Accessibility</h1>
+        <p>Last updated: <time datetime="2026-12-28">28 December 2026</time></p>
+        <p>We build for blind and low-vision people, so this site should work for you. If something gets in your way, please tell us.</p>
+
+        <h2 id="report">Report a problem</h2>
+        <p>Email <a href="mailto:hello@zoistudio.tech?subject=Accessibility">hello@zoistudio.tech</a>. It helps to know which page you were on, what happened, and which browser and assistive technology you use, but you can leave any of that out. We will reply within 5 working days.</p>
+        <p>If you need something on this site in another format, ask at the same address.</p>
+
+        <h2 id="aim">What we aim for</h2>
+        <p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. We have not finished testing the site against them, so we do not claim that it meets them yet.</p>
+
+        <h2 id="done">What we have done</h2>
+        <ul>
+          <li>Each page has a link to skip to the main content.</li>
+          <li>Form questions have labels. If an answer is missing or needs fixing, a message in text says so, and is tied to that question for screen readers.</li>
+          <li>Keyboard focus is visible.</li>
+          <li>The demo has buttons as well as arrow keys, and gives its guidance as text for screen readers.</li>
+          <li>On the home page, a button on the phone’s screen pauses the video and the moving background together.</li>
+          <li>If your device is set to reduce motion, both stay still until you press play. This works as soon as you change the setting.</li>
+          <li>The video has a <a href="#video-transcript">transcript</a>.</li>
+          <li>The site responds to your device’s settings for more contrast and less transparency, and to Windows contrast themes.</li>
+          <li>The layout adapts to larger text and wider text spacing.</li>
+        </ul>
+
+        <h2 id="known">What we know needs work</h2>
+        <ul>
+          <li>People who use assistive technology have not tested the site yet. Nor have we tried it with a real screen reader, voice control or switch control.</li>
+          <li>So far we have checked it only in the Chrome browser, with automated and scripted tests.</li>
+          <li>The names in the menu at the top can be hard to read while photos or coloured sections pass behind it. Turning on your device’s setting for more contrast makes the menu solid.</li>
+          <li>The demo is a visual 3D illustration. Its guidance is given as text, but the picture itself is not described.</li>
+          <li>In the demo’s book mode, after “Page 2 saved.” the next step appears only as the new name of a button, “Read 2 pages”. Screen readers are not told about it.</li>
+          <li>The demo can speak its guidance aloud. This is off unless you turn it on, because it can talk over a screen reader.</li>
+          <li>The forms put your answers into an email, so they need an email app. If none opens, you can copy your answers and send them another way.</li>
+        </ul>
+        <p>We will update this page as we fix these and find others.</p>
+
+        <h2 id="video-transcript">Transcript of the home page video</h2>
+        <p>This is an animated film of TaskSight, set in a computer-drawn home. It lasts 2 minutes 13 seconds, then repeats. It is silent: the words in quotation marks are what the app says, and they appear as text below the video.</p>
+        <p>The screen shows what the phone’s camera sees. Over it, near the bottom, are round buttons for the app’s two features, Find Objects and Read Text, and for the choices in each. A pale dot shows each tap.</p>
+
+        <h3>Finding a cup (0:00 to 0:16)</h3>
+        <ol>
+          <li>Find Objects is on, and the cup button is chosen. “Drinking Vessel.”</li>
+          <li>The camera sweeps across a living room, past a desk, a chair and a plant. “No drinking vessel in view. Sweep the phone to find one.”</li>
+          <li>A green cup comes into view on a coffee table, near a parcel and an open book. A box appears around it, labelled cup, with its distance in metres. “Found the drinking vessel.” “The drinking vessel is to your right.”</li>
+          <li>The camera turns until the cup is in the middle, then moves up to it. The distance falls from 2.6 to 0.5 metres. “You’re facing the drinking vessel. Walk forward.”</li>
+          <li>A hand reaches in, with lines drawn along its fingers. “You’re close. Reach out and grab the drinking vessel.”</li>
+          <li>The hand closes on the cup. The picture dims and the pause button becomes a play button. “Found it.”</li>
+        </ol>
+
+        <h3>Reading a parcel label (0:16 to 0:23)</h3>
+        <p>The Read Text button is tapped. “Read Text.” The camera is now above the parcel, and the app reads its label: “Fragile”, “This way up”, “Leave with a neighbour”.</p>
+
+        <h3>Reading a book (0:23 to 0:38)</h3>
+        <ol>
+          <li>The book button is tapped. “Book.” The camera moves to the open book, at a page headed Lentil soup.</li>
+          <li>An orange outline appears around the page. “Hold still.” The outline turns green. “Page 1 saved.”</li>
+          <li>The page turns to one headed To finish, which is outlined in the same way. “Page 2 saved.”</li>
+          <li>The play button is tapped. The two pages appear as a stack, with a Save button, and the app reads them. “Page 1. Lentil soup. Rinse one cup of red lentils.” The first page turns away. “Page 2. Simmer for twenty minutes, then add lemon.”</li>
+        </ol>
+
+        <h3>Finding six more things (0:38 to 2:13)</h3>
+        <p>The Find Objects button is tapped, with the cup still chosen. “Find Objects, Drinking Vessel.” Then six more objects are chosen in turn. Each time the app says the object’s name, then the same lines as for the cup with the new name in them, from “No glasses in view. Sweep the phone to find one.” to “Found it.” The camera sweeps, turns and moves closer as before, and the hand reaches out and touches the object.</p>
+        <ul>
+          <li>0:40, “Glasses.” They are on a small round table, beside a lamp.</li>
+          <li>0:55, “Backpack.” An orange backpack is on the floor.</li>
+          <li>1:11, “Switch Panel.” Three switches are on a wall, beside a doorway to a bathroom.</li>
+          <li>1:26, “Seating.” A wooden chair is at a desk by a window. Its box is labelled chair.</li>
+          <li>1:42, “Kitchen Appliances.” A microwave is on a kitchen counter. Its box is labelled microwave.</li>
+          <li>1:57, “Toilet.” The toilet is in a white-tiled bathroom.</li>
+        </ul>
+        <p>After the toilet is found, the cup button is tapped and the film starts again.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-links">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="health-data.html">Consumer Health Data Policy</a>
+      <a href="terms.html">Terms of use</a>
+      <a href="accessibility.html" aria-current="page">Accessibility</a>
+    </p>
+    <p>ZoiStudio</p>
+    <p>© 2026 ZoiStudio. All rights reserved.</p>
+  </footer>
+
+  <script src="js/liquid-glass.js"></script>
+</body>
+</html>

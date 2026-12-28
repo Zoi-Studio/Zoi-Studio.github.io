@@ -295,6 +295,13 @@
     });
     forwardBtn.textContent = book.saved === BOOK_PAGES.length ? 'Read 2 pages' :
       book.saved > book.page ? 'Turn the page' : 'Move closer';
+    if (state.running) startBtn.textContent = canStopToRead() ? 'Stop and read' : 'Start again';
+  }
+
+  // With some pages saved but not all, the Start button reads those instead of starting again.
+  function canStopToRead() {
+    return state.running && state.feature === 'book' && !book.reciting &&
+      book.saved > 0 && book.saved < BOOK_PAGES.length;
   }
 
   // Shows where the phone is and says what to do next; framing an unsaved page saves it after a moment.
@@ -312,7 +319,7 @@
       speak('Hold still.', true, function () {
         book.saved++;
         showBook('finding');
-        speak('Page ' + book.saved + ' saved.', true);
+        speak('Page ' + book.saved + ' saved.' + (canStopToRead() ? ' Turn the page or stop to read.' : ''), true);
       });
     }
   }
@@ -321,7 +328,7 @@
     book.reciting++;
     showBook('finding');
     speak(BOOK_PAGES[book.reciting - 1], false, function () {
-      if (book.reciting < BOOK_PAGES.length) {
+      if (book.reciting < book.saved) {
         recite();
         return;
       }
@@ -421,7 +428,14 @@
     if (state.running) ROUNDS[state.feature].forward();
   }
 
-  startBtn.addEventListener('click', start);
+  startBtn.addEventListener('click', function () {
+    if (!canStopToRead()) {
+      start();
+      return;
+    }
+    setMovementEnabled(false);
+    recite();
+  });
   leftBtn.addEventListener('click', function () { turn(-1); });
   rightBtn.addEventListener('click', function () { turn(1); });
   forwardBtn.addEventListener('click', stepForward);
@@ -429,8 +443,15 @@
   demo.querySelectorAll('input[type="radio"]').forEach(function (radio) {
     radio.addEventListener('change', function () {
       reset();
-      speak('Press Start when you are ready.', false);
+      // Stepping through the choices should not repeat this to screen readers after every one.
+      var ready = 'Press Start when you are ready.';
+      if (sound.checked || heard.textContent !== ready) speak(ready, false);
     });
+  });
+
+  // Finding it moves focus here. If Enter is still held down from that, it must not start another round.
+  startBtn.addEventListener('keydown', function (event) {
+    if (event.repeat && event.key === 'Enter') event.preventDefault();
   });
 
   sound.addEventListener('change', function () {
@@ -449,12 +470,24 @@
       element.isContentEditable;
   }
 
-  // While a round is running, arrow keys mirror the buttons wherever focus is, and
-  // do not scroll the page. Browser shortcuts and controls that use arrows are left alone.
+  // Whether the arrow keys are meant for the demo: focus is in it, or nowhere in particular
+  // (the page, or <main> after "Skip to content"), and some of the buttons or phone are on screen.
+  var main = document.getElementById('main');
+  function arrowsAreForDemo() {
+    var focused = document.activeElement;
+    if (focused && focused !== document.body && focused !== main && !demo.contains(focused)) return false;
+    return [startBtn.parentNode, document.getElementById('demoStage')].some(function (part) {
+      var box = part.getBoundingClientRect();
+      return box.bottom > 0 && box.top < window.innerHeight;
+    });
+  }
+
+  // While a round is running, arrow keys mirror the buttons and do not scroll the page.
+  // Browser shortcuts and controls that use arrows are left alone.
   document.addEventListener('keydown', function (event) {
     if (!state.running || event.defaultPrevented) return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    if (usesArrowKeys(document.activeElement)) return;
+    if (usesArrowKeys(document.activeElement) || !arrowsAreForDemo()) return;
 
     switch (event.key) {
       case 'ArrowLeft':

@@ -20,7 +20,7 @@
     </nav>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="section section--first" aria-labelledby="demo-title">
       <div class="demo" id="demo">
         <div>
@@ -50,9 +50,9 @@
           </fieldset>
           <div class="demo-controls">
             <button type="button" class="btn" id="demoStart">Start</button>
-            <button type="button" class="btn btn--line" id="demoLeft" disabled>← Pan left</button>
+            <button type="button" class="btn btn--line" id="demoLeft" disabled><span><span aria-hidden="true">← </span>Pan left</span></button>
             <button type="button" class="btn btn--line" id="demoForward" disabled>Walk forward</button>
-            <button type="button" class="btn btn--line" id="demoRight" disabled>Pan right →</button>
+            <button type="button" class="btn btn--line" id="demoRight" disabled><span>Pan right<span aria-hidden="true"> →</span></span></button>
           </div>
           <label class="demo-sound"><input type="checkbox" role="switch" id="demoSound"> Speak the guidance aloud</label>
           <div class="demo-done" id="demoDone" hidden>
@@ -74,8 +74,13 @@
   </main>
 
   <footer class="footer">
+    <p class="footer-links">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="health-data.html">Consumer Health Data Policy</a>
+      <a href="terms.html">Terms of use</a>
+      <a href="accessibility.html">Accessibility</a>
+    </p>
     <p>ZoiStudio</p>
-    <p class="footer-links"><a href="privacy.html">Privacy policy</a></p>
     <p>© 2026 ZoiStudio. All rights reserved.</p>
   </footer>
 

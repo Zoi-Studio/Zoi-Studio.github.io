@@ -55,6 +55,7 @@
     const chosen = () => choices && PATHS[choices.value];
     let motion = null;
     let closing = false;
+    let unlocked = null;                     // the page's own scrolling styles, while the sheet holds it still
     let email = '';                          // the finished email, from Send until the sheet is back in its card
 
     /* --- Opening and closing --- */
@@ -78,8 +79,9 @@
     function open() {
       if (dialog.open) return;
       const scrollbar = innerWidth - root.clientWidth;
+      unlocked = unlocked || { overflow: root.style.overflow, padding: document.body.style.paddingRight };
       root.style.overflow = 'hidden';
-      document.body.style.paddingRight = scrollbar ? scrollbar + 'px' : '';
+      if (scrollbar) document.body.style.paddingRight = scrollbar + 'px';
       dialog.showModal();
       fitGlass();
       dialog.getBoundingClientRect();        // so the fades start from nothing
@@ -98,16 +100,25 @@
       if (motion) motion.cancel();
       dialog.classList.remove('is-in');
       motion = dialog.animate({ transform: [from, atCard()] }, { duration: 340, easing: 'cubic-bezier(.5, 0, .7, .4)', fill: 'forwards' });
-      motion.onfinish = () => dialog.close();
+      motion.onfinish = motion.oncancel = () => dialog.close();   // a stopped animation must not leave the page locked
     }
 
+    // However it was closed, the page scrolls again and focus is back on the card. The browser returns focus by
+    // itself only if the card had it, which it does not in Safari after a click, or on arriving from another page.
     dialog.addEventListener('close', () => {
-      if (motion) motion.cancel();
+      if (motion) {
+        motion.onfinish = motion.oncancel = null;
+        motion.cancel();
+      }
       motion = null;
       closing = false;
       dialog.classList.remove('is-in');
-      root.style.overflow = '';
-      document.body.style.paddingRight = '';
+      if (unlocked) {
+        root.style.overflow = unlocked.overflow;
+        document.body.style.paddingRight = unlocked.padding;
+        unlocked = null;
+      }
+      opener.focus({ preventScroll: true });
       if (email) handOver();
     });
     dialog.addEventListener('cancel', (event) => {   // Escape
@@ -150,7 +161,7 @@
       const data = new FormData(form);
       const get = (name) => String(data.get(name) || '').trim();
       const path = chosen();
-      if (path) return { 'What brings them here': path.subject, Name: get('name'), Email: get('email'), ...path.answers(get) };
+      if (path) return { 'What brings them here': path.subject, Name: get('name'), Email: get('email'), ...path.answers(get), 'I am 18 or over': get('adult') };
       return {
         // Said in the letter too, as copied answers arrive without the subject
         ...(dialog.id === 'care' && { 'Answered by': 'Someone who supports a person who is blind or has low vision' }),
@@ -163,13 +174,14 @@
         'Try the app, weekly feedback': get('try') || 'Not answered',
         'iPhone with LiDAR': get('iphone') || 'Not answered',
         'May we keep these answers': get('keep'),
+        'I am 18 or over': get('adult'),
       };
     }
 
-    // The two forms about sight end with the consent that sending the email gives, in the visitor's own words to us
+    // The two forms about sight end with the consent that ticking the box gives, in the visitor's own words to us
     const consent = {
-      ask: 'By sending this email, I agree to ZoiStudio using the health information in it as described at https://zoistudio.tech/privacy.html',
-      care: 'By sending this email, I agree to ZoiStudio using the health information in it as described at https://zoistudio.tech/privacy.html. The person I support has agreed to me sharing this about them.',
+      ask: 'I agree to ZoiStudio using the health information in this email as described at https://zoistudio.tech/privacy.html',
+      care: 'I agree to ZoiStudio using the health information in this email as described at https://zoistudio.tech/privacy.html. I have permission to share this about the person I support.',
     }[dialog.id];
 
     function letter() {
@@ -179,26 +191,68 @@
 
     /* --- Checking: a message under each question that needs one, and focus on the first --- */
     const checks = [
+      choices && { fields: Array.from(choices), ok: () => choices.value },
       { fields: [form.elements.name], ok: () => form.elements.name.value.trim() },
       { fields: [form.elements.email], ok: () => form.elements.email.value.trim() && form.elements.email.validity.valid },
       form.elements.link && { fields: [form.elements.link], ok: () => /^\S+\.\S+$/.test(form.elements.link.value.trim()) },
       form.elements.together && { fields: [form.elements.together], ok: () => form.elements.together.value.trim() },
       { fields: Array.from(form.elements.keep), ok: () => form.elements.keep.value },
+      form.elements.health && { fields: [form.elements.health], ok: () => form.elements.health.checked },
+      form.elements.adult && { fields: [form.elements.adult], ok: () => form.elements.adult.checked },
     ].filter(Boolean);
     const asked = (check) => !check.fields[0].closest('[hidden]');
+    // Adds the message to what a screen reader says about a field, or takes it out, and leaves any hint in place
+    function describe(element, id, on) {
+      const ids = (element.getAttribute('aria-describedby') || '').split(/\s+/).filter((other) => other && other !== id);
+      if (on) ids.push(id);
+      if (ids.length) element.setAttribute('aria-describedby', ids.join(' '));
+      else element.removeAttribute('aria-describedby');
+    }
     function mark(check) {
       const bad = !check.ok();
-      const error = document.getElementById(`${dialog.id}-${check.fields[0].name}-error`);
-      error.hidden = !bad;
-      check.fields.forEach((field) => {
-        if (bad) field.setAttribute('aria-invalid', 'true');
-        else field.removeAttribute('aria-invalid');
-      });
+      check.error.hidden = !bad;
+      check.holder.setAttribute('aria-invalid', String(bad));
+      describe(check.holder, check.error.id, bad);
       return bad;
     }
-    checks.forEach((check) => check.fields.forEach((field) => {
-      field.addEventListener('input', () => { if (field.hasAttribute('aria-invalid')) mark(check); });
-    }));
+    // Without this, some browsers call a required question wrong before anyone has answered it
+    form.querySelectorAll('[required]').forEach((field) => field.setAttribute('aria-invalid', 'false'));
+    checks.forEach((check) => {
+      const first = check.fields[0];
+      check.error = document.getElementById(`${dialog.id}-${first.name}-error`);
+      check.holder = first.type === 'radio' ? first.closest('fieldset') : first;   // one radio cannot be invalid, only the group
+      check.fields.forEach((field) => {
+        describe(field, check.error.id, false);
+        field.addEventListener('input', () => { if (check.holder.getAttribute('aria-invalid') === 'true') mark(check); });
+      });
+    });
+
+    // In the middle of the sheet, so the question and its message show too and the close button is not on top
+    function goTo(check) {
+      const field = check.fields.find((radio) => radio.type === 'radio' && radio.checked) || check.fields[0];
+      field.focus({ preventScroll: true });
+      const scroller = dialog.querySelector('.ask-scroll');
+      const sheet = scroller.getBoundingClientRect();
+      let place = field.closest('.ask-field').getBoundingClientRect();
+      if (place.height > sheet.height) place = field.getBoundingClientRect();
+      scroller.scrollTop += place.top + place.height / 2 - sheet.top - sheet.height / 2;
+    }
+
+    /* --- Messages under the card --- */
+    // Screen readers miss a message that is the same as the last one, or that comes the moment the sheet closes. So
+    // it is cleared first and written a little later, and the space it had is kept so nothing below it moves.
+    let writing = 0;
+    function announce(message, then) {
+      clearTimeout(writing);
+      status.style.marginTop = getComputedStyle(status).marginTop;
+      status.style.minHeight = getComputedStyle(status).height;
+      status.textContent = '';
+      writing = setTimeout(() => {
+        status.textContent = message;
+        status.style.marginTop = status.style.minHeight = '';
+        if (then) then();
+      }, 150);
+    }
 
     /* --- Handing over to the email app --- */
     // Once the sheet is back in its card, whose envelope now has the letter in it (css/site.css, under .is-sent)
@@ -206,18 +260,19 @@
       const href = email;
       email = '';
       opener.classList.add('is-sent');
-      status.textContent = 'Your answers are in a new email. Press send there to finish.';
       after.querySelector('a').href = href;
-      after.hidden = false;
-      location.href = href;
+      announce('Your answers are in a new email. Press send there to finish.', () => {
+        after.hidden = false;
+        location.href = href;
+      });
     }
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (closing || (choices && !chosen())) return;
+      if (closing || (choices && choices.value && !chosen())) return;   // following along has nothing to send
       const wrong = checks.filter(asked).filter(mark);
       if (wrong.length) {
-        wrong[0].fields[0].focus();
+        goTo(wrong[0]);
         return;
       }
       const body = letter().replace(/\r?\n/g, '\r\n');
@@ -236,9 +291,9 @@
       const inbox = (chosen() || { inbox: INBOX }).inbox;
       try {
         await navigator.clipboard.writeText(letter());
-        status.textContent = `Copied. Paste your answers into an email to ${inbox}.`;
+        announce(`Copied. Paste your answers into an email to ${inbox}.`);
       } catch (error) {
-        status.textContent = `Your browser did not allow copying. You can write to us at ${inbox}.`;
+        announce(`Your browser did not allow copying. You can write to us at ${inbox}.`);
       }
     });
 

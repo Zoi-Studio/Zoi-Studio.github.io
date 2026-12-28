@@ -18,7 +18,12 @@
   var size = Object.assign({ cloud: 1, dot: 1 }, typeof canvasSize !== 'undefined' ? canvasSize : {});
 
    /* --- Hero Canvas: Spatial Point Cloud Animation --- */
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* Moves unless the visitor prefers reduced motion. On a page with a pause button, js/app-video.js
+       takes over: its 'motionchange' event on the document says when to stop and start.
+       Paused, the last frame stays up, and the phone keeps the angle it had.
+    */
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var playing = !reduced.matches;
 
   var canvasWrap = document.querySelector('.hero-canvas-wrap');
   if (canvasWrap) {
@@ -45,7 +50,8 @@
       var EASE_MS = 140;           // how quickly the cloud settles after a resize
       var view = null;             // the layout on screen, easing towards the measured one
       var stale = true;            // the canvas needs measuring again
-      var lastT = 0;
+      var lastT = 0;               // when the last frame was drawn
+      var clock = 0;               // the animation's own time, which stands still while paused
 
       function resize() {
         var wrap = canvas.parentElement;
@@ -70,7 +76,7 @@
           scale: Math.min(width, height) * 0.35 * size.cloud,
           count: Math.min(Math.floor((width * height) / 5000), MAX_POINTS)
          };
-        if (!view || still) {
+        if (!view || !playing) {
           view = target;
           return;
          }
@@ -125,7 +131,7 @@
 
       /* Rest while the hero is scrolled away */
       var onScreen = true, frame = 0;
-      if ('IntersectionObserver' in window && !still) {
+      if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (entries) {
           onScreen = entries[entries.length - 1].isIntersecting;
           cancelAnimationFrame(frame);
@@ -133,14 +139,17 @@
          }).observe(canvasWrap);
        }
 
-      function draw(t) {
+      function draw(now) {
         /* Resizing wipes the canvas, so do it here, right before repainting */
         if (stale) {
           stale = false;
           resize();
          }
-        easeView(Math.max(0, t - lastT));
-        lastT = t;
+        var dt = playing ? Math.max(0, now - lastT) : 0;
+        lastT = now;
+        clock += dt;
+        var t = clock;
+        easeView(dt);
 
         ctx.clearRect(0, 0, width, height);
 
@@ -209,14 +218,42 @@
 
         ctx.globalAlpha = 1;
 
-        if (phone && !still) tiltPhone();
-        if (!still && onScreen) frame = requestAnimationFrame(draw);
+        if (phone && playing) tiltPhone();
+        if (playing && onScreen) frame = requestAnimationFrame(draw);
        }
 
-      window.addEventListener('resize', function() {
-        stale = true;
-        if (still) draw(lastT);
+      /* Pausing lets a frame already asked for draw once more, so there is always a picture */
+      function setPlaying(on) {
+        if (on === playing) return;
+        playing = on;
+        if (!on) return;
+        lastT = performance.now();   // carry on from the paused moment, not from the time now
+        cancelAnimationFrame(frame);
+        if (onScreen) frame = requestAnimationFrame(draw);
+       }
+
+      var hasButton = false;
+      document.addEventListener('motionchange', function(e) {
+        hasButton = true;
+        setPlaying(e.detail.playing);
        });
+      reduced.addEventListener('change', function() {
+        if (!hasButton) setPlaying(!reduced.matches);
+       });
+
+      function remeasure() {
+        stale = true;
+        if (!playing) draw(lastT);
+       }
+      window.addEventListener('resize', remeasure);
+
+      /* Moving to a sharper or softer screen may not resize the window */
+      (function watchRatio() {
+        window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)').addEventListener('change', function() {
+          remeasure();
+          watchRatio();
+         }, { once: true });
+       })();
 
       window.addEventListener('mousemove', function(e) {
         mouseX = e.clientX;
