@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" class="amber">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZoiStudio — See the TaskSight demo</title>
+  <meta name="description" content="An interactive demo of how TaskSight guides you to everyday objects and reads text aloud.">
+  <!-- Crossfade between pages. Inline: Chrome can skip the fade if this waits for the stylesheet. -->
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <a class="logo" href="index.html">ZoiStudio</a>
+    <nav aria-label="Main">
+      <a href="index.html#app">TaskSight</a>
+      <a href="team.html">Team</a>
+      <a href="demo.html" aria-current="page">See Demo</a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section section--first" aria-labelledby="demo-title">
+      <div class="demo" id="demo">
+        <div>
+          <p class="section-label">Demo</p>
+          <h1 id="demo-title">Find something without looking.</h1>
+          <!-- The app's two features, then what each can do. js/demo.js shows the picker for the chosen one; ?feature=read opens on Read Text. -->
+          <fieldset class="demo-picker demo-features">
+            <legend>What should TaskSight do?</legend>
+            <label><input type="radio" autocomplete="off" name="feature" value="read"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 8.5h10M7 12h10M7 15.5h6"/></svg>Read Text</span></label>
+            <label><input type="radio" autocomplete="off" name="feature" value="find" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Find Objects</span></label>
+          </fieldset>
+          <fieldset class="demo-picker" id="demoModes" hidden>
+            <legend>What are you reading?</legend>
+            <label><input type="radio" autocomplete="off" name="mode" value="live" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 17h-8l-4 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 4z"/><path d="M7 9v3h2l2.5 2V7L9 9zM14 8.8a2.6 2.6 0 0 1 0 3.4M16.3 7.2a5 5 0 0 1 0 6.6"/></svg>Live Text</span></label>
+            <label><input type="radio" autocomplete="off" name="mode" value="book"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 4.8 6.5 4.5 2.5 5v13.5c4-.5 7.5-.2 9.5 1.5 2-1.7 5.5-2 9.5-1.5V5c-4-.5-7.5-.2-9.5 1.5zM12 6.5V20"/></svg>Book</span></label>
+          </fieldset>
+          <fieldset class="demo-picker" id="demoObjects">
+            <legend>What are you looking for?</legend>
+            <!-- 6 of the app's objects in its arc order, with the icons from tools/app-video/app-screen.js. The values are the detector's labels. -->
+            <label><input type="radio" autocomplete="off" name="target" value="glasses" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="14" r="4"/><circle cx="17.5" cy="14" r="4"/><path d="M10.5 13.3c1-.8 2-.8 3 0M2.5 13 4.5 6.5M21.5 13l-2-6.5"/></svg>Glasses</span></label>
+            <label><input type="radio" autocomplete="off" name="target" value="microwave"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1"/><path d="M18.5 9v.1M18.5 12v.1M18.5 15v.1"/></svg>Kitchen Appliances</span></label>
+            <label><input type="radio" autocomplete="off" name="target" value="chair"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v9H7zM5.5 12h13v3.5h-13zM7 15.5V21M17 15.5V21"/></svg>Seating</span></label>
+            <label><input type="radio" autocomplete="off" name="target" value="backpack"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V10a6 6 0 0 1 12 0v11zM9.5 4.5V3h5v1.5M9 10h6M8.5 21v-6h7v6"/></svg>Backpack</span></label>
+            <label><input type="radio" autocomplete="off" name="target" value="cup"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM16 8.5h2a2.5 2.5 0 0 1 2.5 2.5v1a3 3 0 0 1-3 3H16"/></svg>Drinking Vessel</span></label>
+            <label><input type="radio" autocomplete="off" name="target" value="switch panel"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="9.5" y="7.5" width="5" height="9" rx="1"/><path d="M9.5 12h5"/></svg>Switch Panel</span></label>
+          </fieldset>
+          <div class="demo-controls">
+            <button type="button" class="btn" id="demoStart">Start</button>
+            <button type="button" class="btn btn--line" id="demoLeft" disabled><span><span aria-hidden="true">← </span>Pan left</span></button>
+            <button type="button" class="btn btn--line" id="demoForward" disabled>Walk forward</button>
+            <button type="button" class="btn btn--line" id="demoRight" disabled><span>Pan right<span aria-hidden="true"> →</span></span></button>
+          </div>
+          <label class="demo-sound"><input type="checkbox" role="switch" id="demoSound"> Speak the guidance aloud</label>
+          <div class="demo-done" id="demoDone" hidden>
+            <p id="demoAsk">Found it. What would you want to find at home?</p>
+            <a class="btn" id="demoTell" href="mailto:hello@zoistudio.tech?subject=What%20I%20would%20want%20to%20find">Tell me</a>
+          </div>
+          <p class="small">A simplified illustration, not the app itself. Arrow keys work too.</p>
+        </div>
+        <div>
+          <div class="phone">
+            <div class="island"></div>
+            <div class="screen demo-stage" id="demoStage"><div class="glare"></div></div>
+          </div>
+          <p class="phone-say" id="demoSay" aria-hidden="true">Press Start when you are ready.</p>
+          <p class="demo-heard" id="demoHeard" role="status">Press Start when you are ready.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-links">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="health-data.html">Consumer Health Data Policy</a>
+      <a href="terms.html">Terms of use</a>
+      <a href="accessibility.html">Accessibility</a>
+    </p>
+    <p>ZoiStudio</p>
+    <p>© 2026 ZoiStudio. All rights reserved.</p>
+  </footer>
+
+  <script src="js/liquid-glass.js"></script>
+  <script src="js/living-room.js"></script>
+  <script src="js/demo-screen.js"></script>
+  <script src="js/demo.js"></script>
+</body>
+</html>

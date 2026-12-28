@@ -1,0 +1,672 @@
+/* ZoiStudio. Cream, green and frosted glass; SF system font throughout, mono buttons. */
+:root {
+  --cream: #FDF9F3;
+  --cream-deep: #F5EDE2;
+  --dark: #2D5B3D;
+  --ink: 45, 91, 61; /* --dark as channels, for shadows and tints */
+  --deep: #1B3A27;
+  --muted: #7A9E76;
+  --light: #A8C4A0;
+  --pale: #D4E4D2;
+  --pale-deep: #C8D8C4;
+  --bg-muted: #DCE8DA;
+  --line: rgba(var(--ink), 0.16);
+  --glass: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --shadow: 0 8px 32px rgba(var(--ink), 0.08);
+  --sans: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* Space above and below every section */
+  --gap: clamp(3rem, 5vw, 4rem);
+  --side: max(1.5rem, (100% - 1120px) / 2);
+  /* Hovering: things swell slightly past their size and settle back */
+  --swell: .4s cubic-bezier(.3, 1.4, .5, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* Only once an in-page link is clicked (js/liquid-glass.js adds the class), so arriving at page.html#section doesn't scroll there. */
+.smooth-scroll { scroll-behavior: smooth; }
+/* The crossfade between pages, switched on in each page's head. It is short so the old lens does not linger beside the new one. The nav stays in the root snapshot: named separately, its glass would lose its backdrop. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .12s; }
+body { font-family: var(--sans); background: var(--cream); color: var(--dark); line-height: 1.65; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--sans); font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(3rem, 7vw, 5.5rem); }
+h2 { font-size: clamp(2.2rem, 4.5vw, 3.5rem); }
+h3 { font-size: 1.65rem; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.2em; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.skip { position: absolute; top: -5rem; left: 1rem; z-index: 20; background: var(--cream); padding: 0.75rem 1rem; }
+.skip:focus { top: 1rem; }
+/* Where the skip link lands: the whole page, so a ring round it says nothing */
+main:focus { outline: none; }
+/* For screen readers only. With .sr-only-focusable, it shows while it (or a link in it) has the focus, over the page rather than in it, so nothing moves. .demo-heard is the demo's caption, at the pace of the voice. */
+.demo-heard, .sr-only:not(.sr-only-focusable:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sr-only-focusable:focus-within { position: absolute; z-index: 5; max-width: 100%; padding: 0.75rem 1rem; background: var(--cream); color: var(--deep); text-shadow: none; }
+
+/* Nav */
+/* An iOS 26 style glass tab bar. js/liquid-glass.js adds the layers around .nav
+   (.nav-bg, .nav-pill, .nav-base, .nav-tint, .nav-lens), moves them, and describes how they fit
+   together. Every tab is its label plus --tab-pad each side, so the gaps between labels are equal.
+   Without JS, .nav is a plain dark capsule. */
+.nav { --tab-pad: 1.25rem; --label: var(--cream); --accent: #A3EBA5; position: fixed; top: 16px; left: 50%; z-index: 12; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); display: flex; flex-wrap: wrap; justify-content: center; padding: 4px; border-radius: 28px; color: var(--label); background: #0D1D13; }
+.nav-on-light .nav { --label: var(--deep); --accent: #14733A; }
+.nav nav { display: flex; flex-wrap: wrap; justify-content: center; font-size: 0.92rem; font-weight: 500; }
+.nav a { display: inline-flex; align-items: center; justify-content: center; padding-inline: var(--tab-pad); min-height: 44px; border-radius: 999px; text-decoration: none; white-space: nowrap; transition: color .3s; }
+.nav a:focus-visible { outline: 2px solid var(--label); outline-offset: -4px; }
+.nav-init .nav a, .nav-init .nav-pill { transition: none; }
+/* Hovering a tab swells its label, in the copies that show it, by way of .is-hovered from
+   js/liquid-glass.js. Pressing hands over to the lens. */
+:is(.nav-base, .nav-tint) a { transition: color .3s, transform var(--swell); }
+:is(.nav-base, .nav-tint) a.is-hovered { transform: scale(1.09); }
+.logo { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.03em; }
+.has-glass-nav .nav { background: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+.has-glass-nav header.nav > a, .has-glass-nav header.nav > nav > a { color: transparent; }
+.has-glass-nav .nav-base a { color: var(--label) !important; }
+.has-glass-nav .nav-tint a { color: var(--accent) !important; }
+[id] { scroll-margin-top: 6rem; }
+/* Tabbing backwards: the same room, so the fixed bar never covers what has the focus. Anything with an id has it already. */
+:is(main, .ask, .footer) :is(a, button, input, summary):not([id]) { scroll-margin-block: 6rem 1rem; }
+
+.nav-bg, .nav-pill, .nav-lens { position: fixed; top: 0; left: 0; pointer-events: none; }
+.nav-base, .nav-tint { position: fixed; inset: 0 0 auto; z-index: 13; height: 0; transform-origin: 0 0; pointer-events: none; }
+.nav-base *, .nav-tint * { pointer-events: none; }
+.nav-tint { -webkit-text-stroke: 0.3px currentColor; }
+
+/* The bar: nearly clear. The bent page at its rim and the light on its edge do the work. */
+.nav-bg { z-index: 10; background: rgba(27, 58, 39, 0.28); backdrop-filter: blur(8px) saturate(130%) brightness(0.6); -webkit-backdrop-filter: blur(8px) saturate(130%) brightness(0.6); box-shadow: 0 1px 3px rgba(8, 24, 14, 0.12), 0 12px 32px -12px rgba(8, 24, 14, 0.45); }
+.liquid-glass .nav-bg { backdrop-filter: blur(5px) url(#liquid-bar) saturate(130%) brightness(0.6); }
+.nav-on-light .nav-bg { backdrop-filter: blur(8px) saturate(130%); -webkit-backdrop-filter: blur(8px) saturate(130%); background: rgba(255, 255, 255, 0.45); box-shadow: 0 0 0 0.5px rgba(27, 58, 39, 0.1), 0 1px 3px rgba(27, 58, 39, 0.07), 0 12px 32px -12px rgba(27, 58, 39, 0.26); }
+.liquid-glass.nav-on-light .nav-bg { backdrop-filter: blur(5px) url(#liquid-bar) saturate(130%); }
+/* A faint hairline lit from above: soft along the top, almost gone at the bottom. */
+.nav-bg::after, .nav-lens::after, .nav-home::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+.nav-pill { z-index: 11; transform-origin: 0 0; background: rgba(255, 255, 255, 0.15); transition: background-color .3s; }
+.nav-on-light .nav-pill { background: rgba(27, 58, 39, 0.11); }
+
+.nav-lens { z-index: 14; border-radius: 999px; transform-origin: 0 0; visibility: hidden; background: rgba(255, 255, 255, 0.05); box-shadow: 0 0 0 0.5px rgba(13, 29, 19, 0.2), 0 10px 22px -8px rgba(8, 24, 14, 0.4); }
+.nav-on-light .nav-lens { box-shadow: 0 0 0 0.5px rgba(27, 58, 39, 0.2), 0 10px 22px -8px rgba(27, 58, 39, 0.32); }
+.liquid-glass .nav-lens { backdrop-filter: url(#liquid-lens); }
+/* Kept on layers of their own, so folding the bar moves them without repainting the page. */
+@media (max-width: 600px) { .nav-bg, .nav-pill, .nav-base, .nav-tint, .nav-menu, .nav-home { will-change: transform; } }
+/* Phones: the button the bar folds into while scrolling. The glass behind it is .nav-bg. */
+.nav-menu { position: fixed; top: 0; left: 0; z-index: 15; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--cream); cursor: pointer; visibility: hidden; transition: color .3s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.nav-on-light .nav-menu { color: var(--deep); }
+.nav-menu span { grid-area: 1 / 1; width: 20px; border-top: 2px solid; border-radius: 2px; }
+.nav-menu:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+/* Phones: the name, in glass of its own opposite the menu button. */
+.nav-home { position: fixed; top: 0; left: 0; z-index: 15; display: flex; align-items: center; padding-inline: 1.15rem; border-radius: 999px; color: var(--cream); text-decoration: none; white-space: nowrap; visibility: hidden; background: rgba(27, 58, 39, 0.28); backdrop-filter: blur(8px) saturate(130%) brightness(0.6); -webkit-backdrop-filter: blur(8px) saturate(130%) brightness(0.6); box-shadow: 0 1px 3px rgba(8, 24, 14, 0.12), 0 12px 32px -12px rgba(8, 24, 14, 0.45); transition: color .3s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.nav-on-light .nav-home { color: var(--deep); backdrop-filter: blur(8px) saturate(130%); -webkit-backdrop-filter: blur(8px) saturate(130%); background: rgba(255, 255, 255, 0.45); box-shadow: 0 0 0 0.5px rgba(27, 58, 39, 0.1), 0 1px 3px rgba(27, 58, 39, 0.07), 0 12px 32px -12px rgba(27, 58, 39, 0.26); }
+.nav-home:focus-visible { outline-offset: -4px; }
+.nav-folded header.nav { visibility: hidden; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .nav-bg, .nav-home { background: var(--deep) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .nav-on-light .nav-bg, .nav-on-light .nav-home { background: var(--cream) !important; }
+}
+@media (forced-colors: active) {
+  .nav-base, .nav-tint, .nav-lens { display: none; }
+  :root .nav-bg, :root .nav-home { border: 1px solid; background: Canvas !important; }
+  :root .nav-pill { border: 2px solid Highlight; background: none; }
+  .has-glass-nav header.nav a { color: LinkText !important; }
+}
+
+/* Rail: a timeline of the home page's sections down the left edge. The line fills as the page
+   scrolls, reaching each dot as its section comes into view (js/scroll-rail.js).
+   Where the page's margin is too narrow for the names, they show as chips beside the dots:
+   all of them on hover, the current one while scrolling. */
+.rail { position: fixed; z-index: 9; left: 0; top: 50%; transform: translateY(-50%); color: var(--deep); font-size: 0.85rem; line-height: 1.3; }
+.rail ol { position: relative; list-style: none; }
+.rail ol::before, .rail-fill { content: ""; position: absolute; top: 0; bottom: 0; left: 11px; width: 2px; border-radius: 2px; background: rgba(var(--ink), 0.2); }
+.rail-fill { background: var(--dark); transform: scaleY(0); transform-origin: 0 0; }
+.rail a { position: relative; z-index: 1; display: flex; align-items: center; width: 28px; min-height: 60px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.rail a::before { content: ""; box-sizing: border-box; flex: none; width: 10px; height: 10px; margin-left: 7px; border: 2px solid #648860; border-radius: 50%; background: var(--cream); transition: transform .3s, background-color .3s, border-color .3s; }
+.rail a:is(.is-passed, [aria-current])::before { border-color: var(--dark); background: var(--dark); }
+.rail a[aria-current]::before { transform: scale(1.4); }
+.rail a:focus-visible { outline-offset: -3px; border-radius: 8px; }
+.rail span { white-space: nowrap; transition: opacity .25s, transform .25s; }
+.rail a[aria-current] span { font-weight: 600; }
+/* These widths are in em (16px each) so that larger text also gets the narrower layout */
+@media (max-width: 88.74875em) {
+  .rail span { position: absolute; left: 30px; padding: 0.4rem 0.8rem; border-radius: 999px; background: var(--cream); box-shadow: 0 0 0 0.5px rgba(27, 58, 39, 0.14), 0 6px 18px -6px rgba(27, 58, 39, 0.35); opacity: 0; transform: translateX(-6px); pointer-events: none; }
+  .rail.is-scrolling a[aria-current] span, .rail a:focus-visible span { opacity: 1; transform: none; }
+}
+/* Room for the dots beside the text; phones have none to spare */
+@media (min-width: 600.02px) { .rail ~ main { --side: max(3rem, (100% - 1120px) / 2); } }
+@media (max-width: 88.74875em) and (hover: hover) {
+  .rail:hover span { opacity: 1; transform: none; pointer-events: auto; }
+}
+@media (min-width: 88.75em) {
+  .rail { left: 14px; }
+  .rail ~ main { --side: max(8.5rem, (100% - 1120px) / 2); } /* room for the names, also when enlarged */
+  .rail a { width: auto; gap: 0.8rem; padding-right: 0.5rem; }
+  .rail a:not([aria-current], :hover) span { opacity: 0.75; }
+}
+/* The name being pointed at: its dot swells inside a halo and its label swells */
+.rail a::before { transition: transform var(--swell), box-shadow .25s, background-color .3s, border-color .3s; }
+.rail span { transform-origin: 0 50%; transition: opacity .25s, transform var(--swell); }
+@media (hover: hover) {
+  .rail a:hover::before { transform: scale(1.45); border-color: var(--dark); box-shadow: 0 0 0 3px rgba(var(--ink), 0.18); }
+  .rail a:hover span { transform: translateX(2px) scale(1.11); }
+}
+@media (forced-colors: active) {
+  .rail span { outline: 1px solid; }
+  .rail ol::before, .rail a::before { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
+  .rail ol::before { background: GrayText; }
+  .rail-fill, .rail a:is(.is-passed, [aria-current])::before { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }
+}
+
+/* Buttons */
+/* Every button is a capsule of flat green glass: a faint light rim, a soft inner glow and layered shadows, no gradients.
+   --shade is the shadow colour, which the team and demo pages warm to suit their palettes. */
+:root {
+  --shade: 8, 24, 14;
+  --btn-rim: inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.1);
+}
+.btn, .hero-btn, .team-email, .ask-send { display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem; padding: 0.85rem 2.2rem; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 100px; background: var(--dark); box-shadow: var(--btn-rim), 0 1px 3px rgba(var(--shade), 0.2), 0 6px 14px -4px rgba(var(--shade), 0.22), 0 16px 32px -12px rgba(var(--shade), 0.45); color: var(--cream); font: 500 0.95rem/1.65 var(--sans); letter-spacing: 0.01em; text-align: center; text-decoration: none; text-shadow: none; cursor: pointer; transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.4, 0.92), box-shadow 0.35s cubic-bezier(0.25, 0.46, 0.4, 0.92), opacity .2s; }
+:is(.btn, .hero-btn, .team-email, .ask-send):hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--btn-rim), 0 2px 4px rgba(var(--shade), 0.18), 0 10px 20px -6px rgba(var(--shade), 0.26), 0 24px 40px -12px rgba(var(--shade), 0.48); }
+:is(.btn, .hero-btn, .team-email, .ask-send):focus-visible { outline-color: var(--deep); }
+.btn { padding-inline: 1.5rem; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+/* The second choice: the same capsule in clear glass */
+.btn--line { --btn-rim: inset 0 1px 1px #FFF, inset 0 0 10px rgba(255, 255, 255, 0.6); border-color: var(--line); background: rgba(255, 255, 255, 0.6); color: var(--dark); }
+
+/* Hero */
+.hero { position: relative; overflow: hidden; background: var(--cream); color: var(--dark); padding: 9rem var(--side) var(--gap); }
+.hero-canvas-wrap { position: absolute; inset: 0; pointer-events: none; opacity: 0.9; }
+/* The first column is never narrower than the lede's longest line, 28.677rem, unless the text is enlarged. */
+.hero-inner { position: relative; display: grid; grid-template-columns: minmax(min(28.677rem, 66%), 1.2fr) 0.8fr; align-items: center; gap: 3rem; }
+.hero .lede { max-width: 30rem; margin: 1.8rem 0 2.2rem; font-size: 1.2rem; }
+/* Lifts the landing hero text off the point cloud: a tight contact edge, then softer falloff. */
+.hero-inner h1 { text-shadow: 0 1px 2px rgba(var(--ink), 0.4), 0 6px 14px rgba(var(--ink), 0.16), 0 18px 44px rgba(var(--ink), 0.2); }
+.hero-inner .lede { max-width: none; text-shadow: 0 1px 2px rgba(var(--ink), 0.2); }
+/* Shrinks to the lede's longest line, so the button centres under the visible text. The set line
+   breaks make that exact; where the column is too narrow for them, the text wraps freely. */
+.hero-body { width: fit-content; max-width: 30rem; }
+.hero-cta { text-align: center; }
+.hero-body .small { margin-top: 1.4rem; text-align: center; text-wrap: balance; }
+/* Shows the line breaks typed in index.html, which keeps the paragraph in one piece for screen readers.
+   Safari's text-wrap: pretty re-wraps the set lines, so it is off here. They still wrap if the visitor's own text settings make them too long. */
+@media (min-width: 33.75125em) { .hero-body .lede { white-space: pre-line; text-wrap: wrap; } }
+/* Dark glass in the headline's green. The backdrop is dimmed and its contrast raised so the dots
+   show as darker green: lighter ones look as if they float on top of the button. */
+.hero-btn { background: rgba(4, 94, 34, 0.5); backdrop-filter: blur(0.5px) grayscale(1) brightness(0.55) contrast(6) brightness(0.48); -webkit-backdrop-filter: blur(0.5px) grayscale(1) brightness(0.55) contrast(6) brightness(0.48); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .hero-btn { background: var(--dark); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* Phone */
+/* A metal band (the background), a black bezel (::before), then the screen. ::after is the side
+   buttons. Light comes from the upper left, so edges are bright there and shadows fall away
+   down and to the right. */
+.phone { position: relative; isolation: isolate; width: min(300px, 100%); aspect-ratio: 9 / 18.5; margin: 0 auto; padding: 10px; border-radius: 48px;
+  background: linear-gradient(128deg, #E4EAE2 0%, #8E9A90 9%, #56625A 24%, #7C897F 46%, #3C4740 62%, #6D7970 82%, #B9C4BA 94%, #566159 100%);
+  box-shadow: inset 0 0 1px 0.5px rgba(8, 24, 14, 0.55), 2px 3px 5px rgba(8, 24, 14, 0.22), 10px 18px 30px -6px rgba(8, 24, 14, 0.26), 20px 32px 54px -14px rgba(27, 58, 39, 0.38); }
+.phone::before { content: ""; position: absolute; inset: 3px; border-radius: 45px; background: #070B08; box-shadow: 0 0 0 0.5px rgba(8, 24, 14, 0.8), inset 0 0 2px 0.5px rgba(212, 228, 210, 0.22); }
+.phone::after { content: ""; position: absolute; z-index: -1; inset: 0 -2px; border-radius: 3px;
+  background:
+    linear-gradient(#A9B5AB, #59655D) 0 18% / 3px 4.5% no-repeat,
+    linear-gradient(#A9B5AB, #59655D) 0 27% / 3px 9% no-repeat,
+    linear-gradient(#A9B5AB, #59655D) 0 39% / 3px 9% no-repeat,
+    linear-gradient(#6D7970, #2F3932) 100% 32% / 3px 14% no-repeat; }
+.hero .phone { --lean: 4deg; transform: perspective(1400px) rotateX(var(--nod, 0deg)) rotateY(var(--turn, 0deg)) rotate(var(--lean)); }
+.screen { position: relative; height: 100%; overflow: hidden; border-radius: 38px; background: #0F2117; }
+/* The hero phone plays a film of the app, made by tools/app-video */
+.screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Covers the screen: tapping anywhere on it pauses and plays the page's animations */
+.phone-play { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; width: 100%; border: 0; border-radius: inherit; background: none; color: #FFF; cursor: pointer; }
+.phone-play svg { width: 72px; height: 72px; padding: 18px; border-radius: 50%; background: rgba(20, 20, 18, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); fill: currentColor; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.phone-play.is-playing .icon-play, .phone-play:not(.is-playing) .icon-pause { display: none; }
+/* While playing: small, in the corner the app leaves empty. The dark disc shows on light frames, its white edge on dark ones. */
+.phone-play .icon-pause { position: absolute; right: 13px; bottom: 13px; width: clamp(36px, 16%, 44px); height: auto; aspect-ratio: 1; padding: 9px; border: 1.5px solid #FFF; background: rgba(20, 20, 18, 0.88); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* A white line on a dark band, for the same reason */
+.phone-play:focus-visible { outline: 3px solid #FFF; outline-offset: -6px; box-shadow: inset 0 0 0 9px rgba(20, 20, 18, 0.88); }
+/* The link to the transcript, when it has the focus: in the space below what the app is saying */
+.phone-show { position: relative; }
+.phone-show .sr-only-focusable:focus-within { top: 100%; left: 0; right: 0; width: fit-content; margin-inline: auto; padding-block: 0.5rem; }
+/* What the app is saying. It speaks rather than showing captions, so this sits outside the screen. */
+.phone-say { display: flex; align-items: center; justify-content: center; max-width: 21rem; min-height: 4.6rem; margin: 1.6rem auto 0; font-size: 1.15rem; line-height: 1.3; text-align: center; text-wrap: balance; }
+/* Light on the glass: a broad sheen that slides as the phone turns, and shading at the rim */
+.glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 3px rgba(8, 24, 14, 0.5), inset 0 0 26px rgba(27, 58, 39, 0.1); overflow: hidden; }
+.glare::before { content: ""; position: absolute; inset: -10% -40%; transform: translateX(var(--glint, 0)); background: linear-gradient(118deg, rgba(255, 255, 255, 0.5) 12%, rgba(255, 255, 255, 0.16) 36%, rgba(255, 255, 255, 0.05) 43%, transparent 43.4%); }
+.hero .glare::before, .demo .glare::before { opacity: 0.3; }
+.island { position: absolute; top: 20px; left: 50%; z-index: 3; width: 80px; height: 24px; margin-left: -40px; border-radius: 20px; background: radial-gradient(circle at 67px 11px, #4A6A86 0 1px, #16222E 2px 4px, #0B1015 5px, #040605 6px); }
+
+/* Sections */
+.section { padding: var(--gap) var(--side); overflow-x: clip; }
+/* Opens a page that has no hero, so it clears the fixed nav */
+.section--first { padding-top: 9rem; }
+.section--muted { background: var(--bg-muted); }
+.center { max-width: 44rem; margin: 0 auto; text-align: center; }
+.center p { margin-top: 1.2rem; }
+/* Small capitals above a section's heading */
+.center .section-label, #faq .section-label, .demo .section-label { margin: 0 0 0.8rem; color: #4A6B47; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(var(--ink), 0.4); }
+/* The landing hero's text shadows, with a falloff that shrinks with the type so small text stays crisp. */
+#app, #faq, #contact, #demo { text-shadow: 0 1px 2px rgba(var(--ink), 0.2); }
+#app h2, #faq h2, #contact h2, #demo h1 { text-shadow: 0 1px 2px rgba(var(--ink), 0.4), 0 6px 14px rgba(var(--ink), 0.16), 0 18px 44px rgba(var(--ink), 0.2); }
+#app h3, #faq summary, #contact h3, #demo legend { text-shadow: 0 1px 2px rgba(var(--ink), 0.3), 0 3px 8px rgba(var(--ink), 0.16); }
+#demo .screen { text-shadow: none; }
+.split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem 6rem; }
+.split p + p { margin-top: 1rem; }
+/* So that enlarged words wrap instead of widening the page */
+.split > *, .demo > * { min-width: 0; }
+.small { font-size: 0.86rem; }
+
+/* Demo */
+/* Aligned to the top, so the message at the end of a round doesn't shift everything above it */
+.demo { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 3rem 5rem; }
+.demo h1 { font-size: clamp(2.2rem, 4.5vw, 3.5rem); }
+.demo-picker { border: 0; margin: 2rem 0 1.5rem; }
+.demo-picker legend { margin-bottom: 0.7rem; font-size: 0.92rem; }
+.demo-picker { display: flex; flex-wrap: wrap; gap: 0.6rem; min-width: 0; }
+.demo-picker label { position: relative; display: block; cursor: pointer; }
+/* The radio is invisible but fills its capsule, so touch screen readers outline the whole choice */
+.demo-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+.demo-picker span { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 1.1rem 0.4rem 0.85rem; border: 1px solid var(--line); border-radius: 100px; background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 1px 1px #FFF, inset 0 0 10px rgba(255, 255, 255, 0.6), 0 1px 3px rgba(var(--ink), 0.12), 0 6px 14px -6px rgba(var(--ink), 0.22); font-size: 0.95rem; font-weight: 500; line-height: 1.3; transition: transform var(--swell), background-color .2s, color .2s; }
+.demo-picker svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--swell); }
+.demo-picker input:checked + span { border-color: rgba(255, 255, 255, 0.16); background: var(--dark); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.1), 0 1px 3px rgba(var(--ink), 0.2), 0 8px 18px -6px rgba(var(--ink), 0.45); color: var(--cream); text-shadow: none; }
+.demo-picker input:focus-visible + span { outline: 2px solid var(--deep); outline-offset: 3px; }
+/* Narrow enough that Glasses and Kitchen Appliances share a row on a 375px phone */
+@media (max-width: 600px) { .demo-picker { gap: 0.5rem; } .demo-picker span { padding-inline: 0.7rem 0.9rem; } }
+@media (hover: hover) {
+  .demo-picker label:hover span { transform: scale(1.04); }
+  .demo-picker label:hover svg { transform: scale(1.1); }
+  .demo-picker label:hover input:not(:checked) + span { background: var(--pale); color: var(--deep); }
+  .demo-picker label:active span { transform: scale(.98); }
+}
+@media (prefers-reduced-motion: reduce) { .demo-picker label :is(span, svg) { transform: none !important; transition: none; } }
+@media (forced-colors: active) {
+  .demo-picker input:checked + span { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
+  .demo-picker input:focus-visible + span { outline-color: CanvasText; }
+}
+/* The two features: one glass track holding both, so they read as a switch above the finer choices */
+.demo-features legend { float: left; width: 100%; }
+.demo-features { gap: 0; width: fit-content; max-width: 100%; margin-bottom: 0; }
+.demo-features label { padding: 4px; background: rgba(var(--ink), 0.1); }
+.demo-features label:first-of-type { border-radius: 100px 0 0 100px; padding-right: 0; }
+.demo-features label:last-of-type { border-radius: 0 100px 100px 0; }
+.demo-features input:not(:checked) + span { border-color: transparent; background: none; box-shadow: none; }
+.demo-features + .demo-picker, .demo-features ~ .demo-picker { margin-top: 1.4rem; }
+.demo-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+#demoStart { flex-basis: 100%; }
+.demo-controls .btn--line { flex: 1 1 auto; }
+@media (max-width: 600px) { .demo-controls .btn--line { padding-inline: 0.4rem; font-size: 0.85rem; } }
+/* A switch: a green glass track with a thumb that slides across. The real checkbox is the track. */
+.demo-sound { position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.75rem; width: fit-content; min-height: 44px; margin-top: 0.8rem; font-size: 0.92rem; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .2s; }
+.demo-sound input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 48px; height: 28px; border-radius: 100px; background: var(--switch-off, #67866A); box-shadow: inset 0 1px 3px rgba(var(--shade), 0.4), inset 0 0 8px rgba(var(--shade), 0.14); cursor: inherit; transition: background-color .25s, box-shadow .25s; }
+.demo-sound input:checked { background: var(--dark); box-shadow: var(--btn-rim), 0 1px 3px rgba(var(--shade), 0.2), 0 6px 14px -4px rgba(var(--shade), 0.32); }
+.demo-sound input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 100px; background: var(--cream); box-shadow: inset 0 1px 1px #FFF, 0 1px 2px rgba(var(--shade), 0.3), 0 3px 7px -1px rgba(var(--shade), 0.4); transition: translate var(--swell), scale var(--swell), width .2s; }
+.demo-sound input:checked::before { translate: 20px 0; }
+.demo-sound input:focus-visible { outline-color: var(--deep); }
+/* Hovering swells the thumb and a soft panel behind the row, as in the FAQ; pressing stretches the thumb */
+.demo-sound::after { content: ""; position: absolute; inset: 0 -0.8rem; z-index: -1; border-radius: 16px; background: rgba(var(--ink), 0.1); opacity: 0; transform: scale(.97, .8); transition: transform var(--swell), opacity .2s; }
+@media (hover: hover) {
+  .demo-sound:hover { color: var(--deep); }
+  .demo-sound:hover::after { opacity: 1; transform: none; }
+  .demo-sound:hover input::before { scale: 1.1; }
+}
+.demo-sound:active::after { opacity: 1; transform: scale(.99, .92); }
+.demo-sound:active input::before { width: 27px; scale: 1; }
+.demo-sound:active input:checked::before { translate: 15px 0; }
+@media (forced-colors: active) {
+  .demo-sound input { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
+  .demo-sound input::before { top: 2px; left: 2px; background: CanvasText; box-shadow: none; }
+  .demo-sound input:checked { background: Highlight; box-shadow: none; }
+  .demo-sound input:checked::before { background: HighlightText; }
+  .demo-sound input:focus-visible { outline-color: Highlight; }
+  .demo-sound::after { display: none; }
+}
+.demo-done { margin: 1rem 0; }
+.demo-done p { margin-bottom: 0.8rem; }
+/* The room (js/living-room.js) and the app over it (js/demo-screen.js). Without WebGL 2 the gradient shows. */
+.demo-stage { background: var(--stage, radial-gradient(circle, #2F5C41, #0F2117 75%)); }
+.demo-stage canvas, .demo-stage svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.demo-stage svg { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+.as-glass { fill: rgba(30, 29, 25, 0.62); stroke: url(#as-edge); stroke-width: 1; }
+/* The dial turns and its arc fans out when the feature changes */
+.as-cell { transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), opacity .25s; }
+.as-finger { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Feature columns with tilted glass cards */
+.features { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-top: 4.5rem; text-align: center; }
+/* 170px wide, and larger with larger text */
+.stack { --card: min(10.625rem, 100%); position: relative; height: 14.375rem; margin-bottom: 2rem; }
+.tile { position: absolute; left: 50%; top: 10px; width: var(--card); min-height: 12.8125rem; margin-left: calc(var(--card) / -2); display: flex; flex-direction: column; padding: 2rem 1.2rem 0; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass); box-shadow: var(--shadow); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); font-family: var(--sans); font-size: 1.15rem; line-height: 1.35; transition: transform .35s; }
+/* A round button like those on the app's dial, in the site's green. The inset shadows draw a cream ring just inside its edge. */
+.tile-icon { flex: none; width: 42px; height: 42px; margin: 0 auto; padding: 10px; border-radius: 50%; background: var(--dark); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 0 0 2.5px var(--dark), inset 0 0 0 4px var(--cream), 0 4px 12px rgba(var(--ink), 0.28); fill: none; stroke: var(--cream); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* VoiceOver: the speaker's badge, ringed too, interrupts the ring and bulges out of the button's lower left.
+   The button is drawn in the SVG, 10px in from each side, because Safari clips an SVG to its own
+   border-radius even with overflow: visible. The negative margin keeps it level with the others. */
+.tile-icon--voiceover { width: 62px; height: 62px; margin: -10px auto; padding: 0; border-radius: 0; background: none; box-shadow: none; stroke-width: 2; filter: drop-shadow(0 4px 6px rgba(var(--ink), 0.28)); }
+.tile-icon--voiceover .shine { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1; }
+.tile-icon--voiceover .ring { stroke-width: 1.5; }
+.tile-icon--voiceover .badge { fill: var(--dark); stroke: none; }
+.tile-icon--voiceover .solid { fill: var(--cream); }
+.tile-icon--voiceover circle.solid { stroke: none; }
+.tile-icon--voiceover .speaker { stroke-width: 0.8; }
+.tile-icon--voiceover .waves { stroke-width: 1.4; }
+/* Centred in the space between the icon and the card's bottom edge */
+.tile span { margin-block: auto; }
+.tile--back { background: var(--cream); }
+
+/* The front cards are clear glass: a light frost, so what is behind stays recognisable, and in Chromium
+   a rim that bends it (the filter is made by js/liquid-glass.js). */
+.tile:not(.tile--back) { background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.22)); backdrop-filter: blur(3px) saturate(140%); -webkit-backdrop-filter: blur(3px) saturate(140%); box-shadow: var(--shadow), inset 0 1px 1px rgba(255, 255, 255, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.35); }
+.liquid-glass .tile:not(.tile--back) { backdrop-filter: blur(1.2px) url(#liquid-card) saturate(140%); }
+
+/* The stacks move: js/feature-cards.js adds .is-aligned on hover or tap: the
+   cards meet, and the front one stops frosting and bending so the back one can be seen through it. The cards
+   ignore the pointer so that their moving can't end the hover. */
+.stack--live > * { pointer-events: none; }
+.stack--live .tile { transition: transform .35s cubic-bezier(.3, 1.3, .5, 1), background-color .35s, backdrop-filter .35s, -webkit-backdrop-filter .35s; }
+/* 54px and 44px apart from the middle; further with larger text, where there is room */
+.stack--live .tile--back { transform: translate(min(3.375rem, max(54px, 10vw)), -4px) rotate(7deg); }
+.stack--live .tile:not(.tile--back) { transform: translate(max(-2.75rem, min(-44px, -8vw)), 4px) rotate(-5deg); }
+/* Enlarged text on a phone fills the front card, so what is behind it must not show through until the cards meet */
+@media (max-width: 19em) { .stack .tile:not(.tile--back) { background: #FEFCF8; } }
+.stack--live.is-aligned .tile, .stack--live.is-aligned .tile:not(.tile--back) { transform: none; }
+.stack--live.is-aligned .tile:not(.tile--back) { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(0) saturate(100%); -webkit-backdrop-filter: blur(0) saturate(100%); }
+.stack--live .tile span, .stack--live:has(.letter) .tile-icon { transition: opacity .2s; }
+/* The words give way to what is on the back card; where that is empty (VoiceOver) they stay, and say the title of the card in focus */
+.stack--live.is-aligned .tile--back:not(:empty) + .tile span, .stack--live.is-aligned:has(.letter) .tile-icon { opacity: 0; }
+/* A green tint in the lenses, so they stand out from the cream card */
+.glasses { width: 88px; margin: 69px auto 0; fill: none; stroke: var(--deep); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.glasses .lens { fill: var(--pale); }
+.glasses .glint { stroke: #fff; stroke-width: 2.5; }
+/* The letter: its heading, then ruled lines standing in for the text */
+.stack .letter { padding: 1.1rem 1rem 0; color: var(--muted); font-family: Georgia, "Times New Roman", serif; font-size: 0.42rem; line-height: 1.3; text-align: left; }
+.letter b { font-size: 0.54rem; font-weight: 400; line-height: 1.15; }
+.letter small { margin: 0.3rem 0 0.6rem; font-size: inherit; }
+.letter p { margin-bottom: 0.2rem; }
+.letter i { height: 1px; margin-top: 7px; background: var(--line); }
+.letter i:nth-of-type(4n) { width: 60%; }
+.letter-quote { position: absolute; left: 50%; bottom: 30px; width: 9.125rem; max-width: 100%; margin-left: -4.5625rem; padding: 0.5rem 0.6rem; border-radius: 10px; background: var(--pale); color: var(--dark); box-shadow: 0 3px 10px rgba(27, 58, 39, 0.1); font-size: 0.72rem; line-height: 1.4; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .3s; }
+.is-aligned .letter-quote { opacity: 1; transform: none; transition-delay: .25s; }
+/* VoiceOver's focus box, which js/feature-cards.js moves from card to card. It jumps, with just enough glide for the eye to follow. */
+.vo-focus { position: absolute; margin: -14px; box-sizing: content-box; padding: 11px; border: 3px solid var(--cream); border-radius: 28px; filter: drop-shadow(0 1px 1.5px rgba(var(--ink), 0.45)) drop-shadow(0 6px 12px rgba(var(--ink), 0.3)); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.vo-focus.is-on { opacity: 1; transition: opacity .15s, left .12s ease-out, top .12s ease-out, width .12s ease-out, height .12s ease-out; }
+@media (forced-colors: active) { .vo-focus { outline: 3px solid Highlight; } }
+.confetti { position: absolute; left: 50%; top: 110px; width: 7px; height: 7px; margin-left: -3px; }
+
+/* Big figure */
+.figure { font-family: var(--sans); font-size: clamp(4rem, 11vw, 8rem); line-height: 1; }
+
+/* FAQ */
+#faq .section-label { margin-bottom: 2.5rem; text-align: center; }
+/* Beside the list, the heading centres on the whole section: this cancels the label's line and margin above it. */
+@media (min-width: 50.00125em) { #faq h2 { margin-top: calc(-2.5rem - 0.78rem * 1.65); } }
+.faq { border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { padding: 1.3rem 0; cursor: pointer; font-family: var(--sans); font-size: 1.3rem; }
+.faq details p { padding-bottom: 1.4rem; }
+/* Our own triangle in place of the browser's, so it can turn as js/faq.js slides the answer open */
+.faq summary { list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: ""; display: inline-block; width: 0.6em; height: 0.65em; margin-right: 0.45em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); transition: transform .32s cubic-bezier(.25, .8, .3, 1); }
+.faq details[open]:not(.is-closing) summary::before { transform: rotate(90deg); }
+/* Hovering a question: a soft panel swells up behind it, a little wider than the list, and the triangle leans forward */
+.faq summary { position: relative; isolation: isolate; transition: color .2s; }
+.faq summary::before { transition: transform .32s cubic-bezier(.25, .8, .3, 1), translate var(--swell), scale var(--swell); }
+.faq summary::after { content: ""; position: absolute; inset: 5px -1rem; z-index: -1; border-radius: 16px; background: rgba(var(--ink), 0.1); opacity: 0; transform: scale(.97, .8); transition: transform var(--swell), opacity .2s; }
+@media (hover: hover) {
+  .faq summary:hover { color: var(--deep); }
+  .faq summary:hover::before { translate: 2px 0; scale: 1.1; }
+  .faq summary:hover::after { opacity: 1; transform: none; }
+  .faq summary:active::after { transform: scale(.99, .95); }
+}
+@media (forced-colors: active) { .faq summary::before { forced-color-adjust: none; background: CanvasText; } }
+
+/* Contact */
+.contact-cards { list-style: none; }
+.features a { display: block; border-radius: 18px; text-decoration: none; }
+.contact-cards .tile--back { padding: 0; }
+/* An open envelope. Once the cards have met, a letter appears above it and slides in, behind the pocket; the flap stays up. */
+.envelope { width: 56px; margin: auto; overflow: visible; fill: var(--pale); stroke: var(--deep); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.envelope :is(.inside, .flap) { fill: var(--light); }
+.envelope .note { opacity: 0; transform: translateY(-52px); transition: opacity .15s, transform 0s .15s; }
+.envelope .note rect { fill: #fff; }
+.envelope .note path { stroke: var(--muted); stroke-width: 3; }
+.contact-cards a:is(:hover, :focus-visible) .note, .contact-cards .is-aligned .note { opacity: 1; transform: none; transition: opacity .2s .25s, transform .7s cubic-bezier(.35, 0, .2, 1) .45s; }
+/* The whole link lines its cards up, title included, and so does keyboard focus; the stack alone is js/feature-cards.js's */
+.contact-cards a:is(:hover, :focus-visible) .stack .tile:not(.tile--back), .contact-cards a:is(:hover, :focus-visible) .stack .tile--back { transform: none; }
+.contact-cards a:is(:hover, :focus-visible) .stack .tile:not(.tile--back) { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(0) saturate(100%); -webkit-backdrop-filter: blur(0) saturate(100%); }
+/* The icon gives way too, leaving the envelope alone in the middle */
+.contact-cards .tile-icon { transition: opacity .2s; }
+.contact-cards a:is(:hover, :focus-visible) .stack .tile :is(span, .tile-icon), .contact-cards .is-aligned .tile-icon { opacity: 0; }
+/* Once the form has been filled in (js/ask-form.js), the letter is already in the envelope, and pointing at the card
+   tucks it right in and folds the flap down. One number, --shut, runs from 0 (open) to 1 (closed) and everything follows
+   from it, so the envelope can turn back at any moment. The flap is drawn twice, behind the letter and in front of the
+   pocket; it changes over when it is edge-on, so only one is ever seen. */
+@property --shut { syntax: "<number>"; inherits: true; initial-value: 0; }
+.envelope .flap { transform-origin: 0 44.05px; }
+.envelope .flap--shut { opacity: 0; fill: var(--pale); }
+.is-sent .envelope { --tuck: clamp(0, var(--shut) / 0.4, 1); --fold: clamp(0, (var(--shut) - 0.3) / 0.7, 1); transform: translateY(calc(-12px * var(--fold))); transition: --shut .8s linear; }
+.is-sent:is(:hover, :focus-visible, :has(.is-aligned)) .envelope { --shut: 1; transition: --shut .95s .15s linear; }
+.contact-cards .is-sent .envelope .note { opacity: 1; transform: translateY(calc(21px * var(--tuck) * var(--tuck) * (3 - 2 * var(--tuck)))); transition: none; }
+/* The strokes keep their width as the flap turns: 3.5 of the drawing's 88 units, at 56px wide */
+.is-sent .envelope .flap { transform: scaleY(cos(180deg * var(--fold))); vector-effect: non-scaling-stroke; stroke-width: 2.23px; opacity: clamp(0, (0.5 - var(--fold)) * 1000, 1); }
+.is-sent .envelope .flap--shut { opacity: clamp(0, (var(--fold) - 0.5) * 1000, 1); }
+/* The hero's capsule in solid green: there are no dots behind these for the glass to pick up */
+.contact-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 2.5rem; }
+.contact-links .hero-btn { max-width: 100%; padding-inline: 1.8rem; overflow-wrap: anywhere; background: var(--dark); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.contact-links svg { flex: none; width: 18px; height: 18px; }
+
+/* The forms behind the contact cards. Two panes: .ask-glass is clear and bends the page at its rim,
+   .ask-sheet is frosted inside it so the words stay easy to read. The dialog itself must never get an
+   opacity or filter: that would cut both panes off from the page behind them. */
+.ask { position: fixed; inset: 0; width: min(680px, 100% - 24px); height: min(860px, 100dvh - 32px); max-width: none; max-height: none; margin: auto; border: 0; border-radius: 40px; background: none; color: var(--deep); overflow: visible; }
+.ask::backdrop { background: rgba(27, 58, 39, 0.22); opacity: 0; transition: opacity .34s; }
+.ask.is-in::backdrop { opacity: 1; }
+.ask-glass, .ask-sheet { position: absolute; opacity: 0; transition: opacity .3s; }
+.ask.is-in :is(.ask-glass, .ask-sheet) { opacity: 1; }
+.ask-glass { inset: 0; border-radius: inherit; background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(4px) saturate(150%); -webkit-backdrop-filter: blur(4px) saturate(150%); box-shadow: 0 30px 80px -20px rgba(8, 24, 14, 0.5), 0 0 0 0.5px rgba(27, 58, 39, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 0 18px rgba(255, 255, 255, 0.4); }
+.liquid-glass .ask-glass { backdrop-filter: blur(0.6px) url(#liquid-sheet) saturate(150%); }
+.ask-sheet { inset: 18px; overflow: hidden; border-radius: 24px; background: rgba(253, 249, 243, 0.8); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55); }
+/* The scroll padding keeps a field that is tabbed to clear of the close button */
+.ask-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 6rem; padding: 2.4rem 2.2rem 2.2rem; }
+.ask h2 { padding-right: 3rem; font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.ask h2:focus { outline: none; }
+.ask h2 + p { margin-top: 0.8rem; }
+.ask h3 { margin-top: 2.4rem; font-size: 1.35rem; }
+.ask h3 + p { margin-top: 0.4rem; }
+.ask-field { margin-top: 1.4rem; border: 0; min-width: 0; }
+.ask-field > label:not(.ask-choice), .ask-field legend { display: block; font-size: 1.06rem; font-weight: 600; line-height: 1.4; }
+.ask-hint { margin-top: 0.15rem; font-size: 0.98rem; line-height: 1.45; }
+.ask :is(input[type="text"], input[type="email"], textarea) { display: block; width: 100%; min-height: 50px; margin-top: 0.5rem; padding: 0.7rem 0.9rem; border: 1px solid #56785F; border-radius: 12px; background-color: rgba(255, 255, 255, 0.85); color: var(--deep); font: inherit; font-size: 1.06rem; line-height: 1.45; }
+.ask textarea { min-height: 104px; resize: vertical; }
+.ask :is(input, textarea, button, a):focus-visible { outline: 3px solid var(--dark); outline-offset: 2px; }
+.ask [aria-invalid="true"] { border-color: #A3271B !important; }
+.ask-error { margin-top: 0.4rem; color: #A3271B; font-weight: 600; }
+.ask-choice { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.6rem 0; line-height: 1.45; cursor: pointer; }
+.ask-choice input { flex: none; width: 24px; height: 24px; accent-color: var(--dark); }
+.ask legend + .ask-choice { margin-top: 0.3rem; }
+.ask-send { min-height: 52px; margin-top: 2rem; font-size: 1.06rem; }
+a.ask-send { margin-top: 1.4rem; }
+.ask-after { max-width: 19rem; margin: 0.4rem auto 0; text-align: center; }
+.contact-cards .ask-after a { display: inline; font-weight: 600; text-decoration: underline; }
+.ask-after button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.ask-status { max-width: 19rem; margin: 0.9rem auto 0; font-weight: 600; text-align: center; }
+.ask-status:empty { margin: 0; }
+.ask .small { margin-top: 1rem; font-size: 0.95rem; }
+.ask-close { position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(228, 238, 226, 0.95); color: var(--deep); box-shadow: inset 0 1px 1px #FFF, 0 1px 3px rgba(var(--shade), 0.18), 0 8px 18px -6px rgba(var(--shade), 0.35); cursor: pointer; }
+.ask-close:hover { background: var(--pale-deep); }
+.ask-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (max-width: 600px) {
+  .ask { width: calc(100% - 12px); height: calc(100dvh - 16px); border-radius: 32px; }
+  .ask-sheet { inset: 10px; border-radius: 22px; }
+  .ask-scroll { padding: 1.8rem 1.2rem; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .ask-sheet { background: var(--cream); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (forced-colors: active) { .ask-sheet, .ask-close, .ask-send { border: 1px solid; } .ask-sheet { background: Canvas; } }
+
+/* Team */
+/* Page palettes, set on <html>: .rose (pastel red) on the team page, .amber on the demo. The pale tints
+   can't be read as text, so words use deeper shades of the same hue (--dark, --role) and the tints colour the surfaces. */
+.rose {
+  --dark: #8A3A3A;
+  --ink: 138, 58, 58;
+  --deep: #662828;
+  --shade: 88, 30, 30;
+  --role: #A34848;
+  --tint: #E58F8B;
+  --tint-ink: 229, 143, 139;
+  --muted: #DB9692;
+  --light: #F5C4BF;
+  --pale: #FADEDA;
+  --bg-muted: #FCEDEA;
+  --line: rgba(var(--tint-ink), 0.4);
+  --shadow: 0 8px 32px rgba(var(--tint-ink), 0.18);
+}
+.amber {
+  --dark: #6E3F00;
+  --ink: 110, 63, 0;
+  --deep: #4D2B00;
+  --shade: 110, 60, 0;
+  --role: #8F5200;
+  --tint: #FFCD70; /* the app's amber (#FFC24A), a little softer */
+  --tint-ink: 255, 205, 112;
+  --app-ink: #1D1404;
+  --muted: #FFCD70;
+  --light: #FFD98F;
+  --pale: #FFEBC2;
+  --bg-muted: #FFF3DC;
+  --line: rgba(var(--tint-ink), 0.5);
+  --shadow: 0 8px 32px rgba(var(--tint-ink), 0.18);
+  --switch-off: #A67C45;
+  --stage: radial-gradient(circle, #8A5A14, #2A1800 75%);
+}
+/* What is filled with amber follows the highlighted button on the app's dial: flat, with near-black ink (INK in js/demo-screen.js) */
+@media (forced-colors: none) {
+  .amber :is(.btn:not(.btn--line), .demo-picker input:checked + span, .demo-sound input:checked) { --btn-rim: 0 0 0 transparent; border-color: var(--tint); background: var(--tint); color: var(--app-ink); }
+  /* Amber alone is too close to the cream to show which one is chosen, so it gets an edge */
+  .amber .demo-picker input:checked + span { border-color: #A8690F; }
+  .amber .demo-sound input:checked { --btn-rim: inset 0 0 0 1px #A8690F; }
+  .amber .demo-picker input:checked + span { box-shadow: 0 1px 3px rgba(var(--shade), 0.2), 0 6px 16px -4px rgba(var(--tint-ink), 0.7); }
+  .amber .demo-sound input:checked::before { background: var(--app-ink); box-shadow: none; }
+}
+:is(.rose, .amber).nav-on-light .nav { --accent: var(--role); }
+:is(.rose, .amber).nav-on-light .nav-pill { background: rgba(var(--tint-ink), 0.24); }
+.amber.nav-on-light .nav { --accent: var(--app-ink); }
+.amber.nav-on-light .nav-pill { background: var(--tint); }
+.amber .section-label { color: var(--role); }
+.hero--team { text-align: center; }
+.hero--team .lede { margin: 1.4rem auto 0; }
+/* The landing hero's text shadows, in this page's red, on all the page's text. The falloff
+   shrinks with the type so small text stays crisp. */
+.team main { text-shadow: 0 1px 2px rgba(var(--ink), 0.2); }
+.team h1 { text-shadow: 0 1px 2px rgba(var(--ink), 0.4), 0 6px 14px rgba(var(--ink), 0.16), 0 18px 44px rgba(var(--ink), 0.2); }
+.team h2 { text-shadow: 0 1px 2px rgba(var(--ink), 0.36), 0 4px 10px rgba(var(--ink), 0.16), 0 12px 30px rgba(var(--ink), 0.2); }
+.team h3, .team .team-label { text-shadow: 0 1px 2px rgba(var(--ink), 0.3), 0 3px 8px rgba(var(--ink), 0.16); }
+.team-email { text-shadow: none; }
+.team-grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3.5rem; }
+.team-card { padding: 2.4rem 1.5rem; border: 1px solid var(--line); border-radius: 24px; background: var(--glass); box-shadow: var(--shadow); text-align: center; }
+.team-card h2 { font-size: 2.2rem; }
+.team-card h3 { font-size: 1.35rem; }
+.team-card--founder { max-width: 640px; margin: 0 auto; padding: 3rem 2.5rem 2.8rem; }
+.team-avatar { display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; margin: 0 auto 1.3rem; border-radius: 50%; background: linear-gradient(135deg, var(--tint), var(--light)); box-shadow: 0 4px 20px rgba(var(--tint-ink), 0.35); color: var(--deep); font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; }
+.team-card--founder .team-avatar { width: 160px; height: 160px; margin-top: 1.4rem; object-fit: cover; border: 1px solid var(--dark); }
+.team-role { color: var(--role); font-weight: 500; }
+.team-card h2 + .team-role { margin-top: 0.4rem; }
+.team-bio { margin-top: 1.4rem; }
+.team-label { margin-bottom: 0.8rem; color: var(--role); font-size: 0.82rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+.center .team-label { margin-top: 0; }
+.team-label--solo { margin-bottom: 2rem; text-align: center; }
+.team-email { margin-top: 0.6rem; }
+
+/* Footer: the link is in the middle of the window, between equal outer columns, with the name on the left and the copyright on the right */
+/* The legal pages: privacy, health data, terms and accessibility */
+.policy { max-width: 44rem; margin: 0 auto; overflow-wrap: break-word; }
+.policy h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); }
+.policy h2 { margin-top: 3.5rem; font-size: clamp(1.7rem, 3.2vw, 2.2rem); }
+.policy h3 { margin-top: 2rem; font-size: 1.25rem; }
+.policy p, .policy ul, .policy ol, .policy table { margin-top: 1rem; }
+.policy ul, .policy ol { padding-left: 1.4rem; }
+.policy li + li { margin-top: 0.4rem; }
+.policy-contents { margin-top: 2.5rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: 24px; background: var(--glass); }
+.policy-contents h2 { margin-top: 0; font-size: 1.25rem; }
+.policy table { width: 100%; border-collapse: collapse; }
+.policy caption { margin-bottom: 0.6rem; font-weight: 600; text-align: left; }
+.policy th, .policy td { padding: 0.8rem 0.8rem 0.8rem 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.policy th[scope="row"] { width: 30%; font-weight: 600; }
+/* Narrow screens: each row becomes a block, with its heading above. The roles in the markup keep it a table for screen readers */
+@media (max-width: 48em) {
+  .policy thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .policy :is(table, caption, tbody, tr, th, td) { display: block; }
+  .policy tr { padding: 0.9rem 0; border-top: 1px solid var(--line); }
+  .policy th[scope="row"], .policy td { width: auto; padding: 0; border: 0; }
+  .policy td { margin-top: 0.3rem; }
+}
+
+.footer { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.6rem 2rem; padding: 1.5rem 3rem; background: var(--dark); color: var(--cream-deep); font-size: 0.86rem; }
+.footer-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.8rem; }
+.footer a { display: inline-block; padding: 0.6rem 0; color: inherit; text-underline-offset: 0.2em; }
+.footer a:hover { color: #fff; }
+
+@media (max-width: 50em) {
+  .hero { padding-top: 10rem; }
+  .hero-inner, .split, .demo, .features { grid-template-columns: 1fr; }
+  /* Stacked: the text centres over the phone. */
+  .hero-inner { text-align: center; }
+  .hero-inner > * { min-width: 0; } /* so that enlarged words wrap instead of being cut off */
+  .hero-body { margin-inline: auto; }
+  .team-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .team-grid .team-card { padding: 1.6rem 0.8rem; }
+  .team-card--founder { padding-inline: 1.5rem; }
+  .section--first { padding-top: 10rem; }
+  .nav { --tab-pad: min(1.25rem, 3.2vw); }
+  .nav .logo, .nav nav { font-size: clamp(0.7rem, 3.6vw, 0.92rem); }
+  .footer { grid-template-columns: 1fr; text-align: center; }
+}
+@media (max-width: 600px) {
+  .hero, .section--first { padding-top: 7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smooth-scroll { scroll-behavior: auto; }
+  *, ::before, ::after { transition: none !important; }
+}
+
+/* Visitors' own settings, last so that they win */
+/* Less see-through, or more contrast: the remaining glass turns solid. A front card still clears once lined up, or the back one could not be seen. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --glass: #FEFCF8; }
+  .tile, :is(.liquid-glass, .stack) .tile:not(.tile--back) { background: var(--glass); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  :root .ask-glass { background: var(--pale); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .ask-close { background: #E4EEE2; }
+  .phone-play svg { background: #141412; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+/* More contrast: solid lines, darker words, no shadows behind them. Contrast themes ask for it too, but have their own block below */
+@media (prefers-contrast: more) and (forced-colors: none) {
+  :root, .rose, .amber { --dark: var(--deep); --line: rgba(var(--ink), 0.8); --glass-border: var(--dark); }
+  :root { --muted: #4A6B47; }
+  .rose, .amber { --role: var(--deep); --muted: var(--deep); }
+  body, body * { text-shadow: none !important; }
+  :focus-visible { outline-width: 3px; }
+  .hero-canvas-wrap { opacity: 0.35; }
+  .section-label { color: var(--deep) !important; }
+  :root .nav-bg, :root .nav-home { box-shadow: 0 0 0 2px var(--deep); }
+  :root .nav-pill { box-shadow: inset 0 0 0 2px var(--accent, var(--deep)); }
+  .rail a::before { border-color: var(--deep); }
+  .btn:disabled { opacity: 1; border: 1px dashed var(--dark); background: none; box-shadow: none; color: var(--dark); }
+  .demo-features input:not(:checked) + span { border-color: var(--line); }
+  :root .demo-picker input:checked + span { border-color: var(--deep); box-shadow: inset 0 0 0 1px var(--deep); }
+  .demo-sound input { box-shadow: inset 0 0 0 2px var(--deep) !important; }
+  .ask::backdrop { background: rgba(27, 58, 39, 0.6); }
+  .ask-close { border: 2px solid; }
+}
+@media (prefers-contrast: more) and (min-width: 88.75em) { .rail a:not([aria-current], :hover) span { opacity: 1; } }
+/* The visitor's own colours (Windows contrast themes). Backgrounds, shadows and text change by themselves; drawings do not. */
+@media (forced-colors: active) {
+  .hero-canvas-wrap, .glare::before { visibility: hidden; }
+  .hero-btn, .tile, .stack .tile:not(.tile--back) { background: Canvas; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .tile-icon { border: 1px solid; background: Canvas; box-shadow: none; stroke: CanvasText; }
+  .tile-icon path[style] { fill: CanvasText !important; }
+  .tile-icon--voiceover { border: 0; filter: none; }
+  .tile-icon--voiceover .badge { fill: Canvas; }
+  .tile-icon--voiceover .solid { fill: CanvasText; }
+  .glasses, .envelope, .envelope .note path { stroke: CanvasText; }
+  .glasses .lens, .envelope, .envelope :is(.inside, .flap), .envelope .note rect { fill: Canvas; }
+  .glasses .glint { stroke: none; }
+  .letter-quote { border: 1px solid; }
+  .btn:disabled { opacity: 1; border-color: GrayText; color: GrayText; }
+  .phone { border: 1px solid; }
+  .phone-play svg { border: 2px solid; background: Canvas; }
+  /* The demo's screen is a picture, so it keeps its colours, words included */
+  .demo-stage { forced-color-adjust: none; }
+}
