@@ -51,8 +51,6 @@
     const status = card.querySelector('.ask-status');
     const after = card.querySelector('.ask-after');
     const copy = after.querySelector('button');
-    const condition = form.elements.condition;
-    const other = document.getElementById(`${dialog.id}-other`);
     const choices = form.elements.path;      // only in the third form
     const chosen = () => choices && PATHS[choices.value];
     let motion = null;
@@ -138,9 +136,6 @@
     if ('ResizeObserver' in window) new ResizeObserver(fitGlass).observe(dialog);
 
     /* --- The answers --- */
-    function showOther() { other.hidden = !/^(Something else|More than one)/.test(condition.value); }
-    if (condition) condition.addEventListener('change', showOther);
-
     function showPath() {
       form.querySelectorAll('[data-for]').forEach((part) => {
         part.hidden = !part.dataset.for.split(' ').includes(choices.value);
@@ -156,13 +151,11 @@
       const get = (name) => String(data.get(name) || '').trim();
       const path = chosen();
       if (path) return { 'What brings them here': path.subject, Name: get('name'), Email: get('email'), ...path.answers(get) };
-      const detail = other.hidden ? '' : get('condition_detail');
       return {
         // Said in the letter too, as copied answers arrive without the subject
         ...(dialog.id === 'care' && { 'Answered by': 'Someone who supports a person who is blind or has low vision' }),
         Name: get('name'),
         Email: get('email'),
-        'Eye condition': [get('condition'), detail].filter(Boolean).join(': ') || 'Not answered',
         'What is difficult': get('difficult') || 'Not answered',
         'How they manage now': get('manage') || 'Not answered',
         'Where that falls short': get('short') || 'Not answered',
@@ -173,8 +166,15 @@
       };
     }
 
+    // The two forms about sight end with the consent that sending the email gives, in the visitor's own words to us
+    const consent = {
+      ask: 'By sending this email, I agree to ZoiStudio using the health information in it as described at https://zoistudio.tech/privacy.html',
+      care: 'By sending this email, I agree to ZoiStudio using the health information in it as described at https://zoistudio.tech/privacy.html. The person I support has agreed to me sharing this about them.',
+    }[dialog.id];
+
     function letter() {
-      return Object.entries(answers()).map(([label, answer]) => label + '\n' + answer).join('\n\n');
+      const parts = Object.entries(answers()).map(([label, answer]) => label + '\n' + answer);
+      return parts.concat(consent || []).join('\n\n');
     }
 
     /* --- Checking: a message under each question that needs one, and focus on the first --- */

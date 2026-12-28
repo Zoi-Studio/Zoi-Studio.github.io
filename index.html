@@ -87,7 +87,7 @@
         <div class="faq">
           <details><summary>Can I use it today?</summary><p>We are still in the prototyping stage. Get in touch with us and tell us about your use cases and the challenges you face on a day-to-day basis, and we can add you to the TestFlight.</p></details>
           <details><summary>What devices does the application support?</summary><p>Right now we only support iPhones with LiDAR. We are working to expand compatibility to other devices. Please stay tuned for updates.</p></details>
-          <details><summary>Does my camera feed leave my phone?</summary><p>No. TaskSight is built to process everything on your iPhone. We follow a privacy-first principle at ZoiStudio. No images, data or personal information leave your phone at any point in time.</p></details>
+          <details><summary>Does my camera feed leave my phone?</summary><p>No. TaskSight processes your camera feed on your iPhone, and we don’t collect your images. While the app is in testing, Apple’s TestFlight shares crash logs and basic usage information with us, such as how often you open the app.</p></details>
           <details><summary>Does it replace a cane or a guide dog?</summary><p>No. TaskSight is not a mobility aid and should not be used as one.</p></details>
         </div>
       </div>
@@ -139,10 +139,8 @@
   </main>
 
   <footer class="footer">
-    <a class="brand" href="https://www.rungta.com">
-      <img src="Assets/Images/RUNGTA%20GROUP%20LOGO_cream_dark_green.webp" alt="">
-      <span>A Rungta Group Venture</span>
-    </a>
+    <p>ZoiStudio</p>
+    <p class="footer-links"><a href="privacy.html">Privacy policy</a></p>
     <p>© 2026 ZoiStudio. All rights reserved.</p>
   </footer>
 
@@ -154,7 +152,7 @@
       <div class="ask-scroll">
         <form novalidate>
           <h2 id="ask-title" tabindex="-1" autofocus>Tell us about your day</h2>
-          <p>Your answers shape what we build next. Only your name, your email and the last question are required.</p>
+          <p>Your answers shape what we build next. Only your name, your email and the last question are required. This form is for adults, 18 or over.</p>
 
           <h3>About you</h3>
           <div class="ask-field">
@@ -166,34 +164,6 @@
             <label for="ask-email">Your email (required)</label>
             <input id="ask-email" name="email" type="email" autocomplete="email" required aria-describedby="ask-email-error">
             <p class="ask-error" id="ask-email-error" hidden>Enter a full email address, like name@example.com.</p>
-          </div>
-          <div class="ask-field">
-            <label for="ask-condition">Which condition affects your sight the most?</label>
-            <select id="ask-condition" name="condition">
-              <option value="">Choose one</option>
-              <option>Macular degeneration</option>
-              <option>Glaucoma</option>
-              <option>Diabetic retinopathy</option>
-              <option>Cataracts</option>
-              <option>Retinitis pigmentosa</option>
-              <option>Stargardt disease</option>
-              <option>Optic nerve damage or optic neuropathy</option>
-              <option>Retinal detachment</option>
-              <option>Retinopathy of prematurity</option>
-              <option>Cerebral visual impairment (CVI)</option>
-              <option>Sight loss after a stroke or brain injury</option>
-              <option>Albinism</option>
-              <option>Nystagmus</option>
-              <option>Blind since birth</option>
-              <option>Low vision, cause not known</option>
-              <option>More than one of these</option>
-              <option>Something else</option>
-              <option>I’d rather not say</option>
-            </select>
-          </div>
-          <div class="ask-field" id="ask-other" hidden>
-            <label for="ask-detail">Tell us which</label>
-            <input id="ask-detail" name="condition_detail" type="text">
           </div>
 
           <h3>Your day</h3>
@@ -234,13 +204,15 @@
           </fieldset>
 
           <h3>Your permission</h3>
-          <fieldset class="ask-field">
+          <fieldset class="ask-field" aria-describedby="ask-keep-hint">
             <legend>May we keep your answers? (required)</legend>
+            <p class="ask-hint" id="ask-keep-hint">We need your name and email to invite you to try the app. If you choose no, we’ll delete them and can’t send an invitation.</p>
             <label class="ask-choice"><input type="radio" name="keep" value="Yes" aria-describedby="ask-keep-error" required><span>Yes. Keep them for ZoiStudio’s own research and product development</span></label>
             <label class="ask-choice"><input type="radio" name="keep" value="No, delete within a week" aria-describedby="ask-keep-error" required><span>No. Delete everything I’ve sent, including my name and email, within a week</span></label>
             <p class="ask-error" id="ask-keep-error" hidden>Choose yes or no.</p>
           </fieldset>
 
+          <p class="small">Your answers may include health information. By sending us the email, you agree to us using it as our <a href="privacy.html" target="_blank">privacy policy (opens in a new tab)</a> describes. You can change your mind at any time.</p>
           <button type="submit" class="ask-send">Put my answers in an email</button>
           <p class="small">This opens your email app with everything filled in. Nothing reaches us until you press send there.</p>
         </form>
@@ -256,7 +228,7 @@
       <div class="ask-scroll">
         <form novalidate>
           <h2 id="care-title" tabindex="-1" autofocus>Tell us about the person you support</h2>
-          <p>Your answers shape what we build next. Only your name, your email and the last question are required. If you support more than one person, tell us what comes up most often. Please leave out their names.</p>
+          <p>Your answers shape what we build next. Only your name, your email and the last question are required. If you support more than one person, tell us what comes up most often. Please leave out their names. This form is for adults, 18 or over.</p>
 
           <h3>About you</h3>
           <div class="ask-field">
@@ -268,35 +240,6 @@
             <label for="care-email">Your email (required)</label>
             <input id="care-email" name="email" type="email" autocomplete="email" required aria-describedby="care-email-error">
             <p class="ask-error" id="care-email-error" hidden>Enter a full email address, like name@example.com.</p>
-          </div>
-          <div class="ask-field">
-            <label for="care-condition">Which condition affects their sight the most?</label>
-            <select id="care-condition" name="condition">
-              <option value="">Choose one</option>
-              <option>Macular degeneration</option>
-              <option>Glaucoma</option>
-              <option>Diabetic retinopathy</option>
-              <option>Cataracts</option>
-              <option>Retinitis pigmentosa</option>
-              <option>Stargardt disease</option>
-              <option>Optic nerve damage or optic neuropathy</option>
-              <option>Retinal detachment</option>
-              <option>Retinopathy of prematurity</option>
-              <option>Cerebral visual impairment (CVI)</option>
-              <option>Sight loss after a stroke or brain injury</option>
-              <option>Albinism</option>
-              <option>Nystagmus</option>
-              <option>Blind since birth</option>
-              <option>Low vision, cause not known</option>
-              <option>More than one of these</option>
-              <option>Something else</option>
-              <option>I’m not sure</option>
-              <option>I’d rather not say</option>
-            </select>
-          </div>
-          <div class="ask-field" id="care-other" hidden>
-            <label for="care-detail">Tell us which</label>
-            <input id="care-detail" name="condition_detail" type="text">
           </div>
 
           <h3>Their day</h3>
@@ -337,13 +280,15 @@
           </fieldset>
 
           <h3>Your permission</h3>
-          <fieldset class="ask-field">
+          <fieldset class="ask-field" aria-describedby="care-keep-hint">
             <legend>May we keep your answers? (required)</legend>
+            <p class="ask-hint" id="care-keep-hint">We need your name and email to invite them to try the app. If you choose no, we’ll delete them and can’t send an invitation.</p>
             <label class="ask-choice"><input type="radio" name="keep" value="Yes" aria-describedby="care-keep-error" required><span>Yes. Keep them for ZoiStudio’s own research and product development</span></label>
             <label class="ask-choice"><input type="radio" name="keep" value="No, delete within a week" aria-describedby="care-keep-error" required><span>No. Delete everything I’ve sent, including my name and email, within a week</span></label>
             <p class="ask-error" id="care-keep-error" hidden>Choose yes or no.</p>
           </fieldset>
 
+          <p class="small">Please ask the person you support before you tell us about them. Sending the email also tells us that they agreed. Your answers may include health information. By sending us the email, you agree to us using it as our <a href="privacy.html" target="_blank">privacy policy (opens in a new tab)</a> describes. You can change your mind at any time.</p>
           <button type="submit" class="ask-send">Put my answers in an email</button>
           <p class="small">This opens your email app with everything filled in. Nothing reaches us until you press send there.</p>
         </form>
@@ -359,7 +304,7 @@
       <div class="ask-scroll">
         <form novalidate>
           <h2 id="build-heading" tabindex="-1" autofocus>Help us build it</h2>
-          <p>Pick what fits, and we’ll only ask what we need.</p>
+          <p>Pick what fits, and we’ll only ask what we need. This form is for adults, 18 or over.</p>
 
           <fieldset class="ask-field">
             <legend>What brings you here? (required)</legend>

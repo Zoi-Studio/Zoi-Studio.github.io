@@ -444,10 +444,9 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .ask-field { margin-top: 1.4rem; border: 0; min-width: 0; }
 .ask-field > label:not(.ask-choice), .ask-field legend { display: block; font-size: 1.06rem; font-weight: 600; line-height: 1.4; }
 .ask-hint { margin-top: 0.15rem; font-size: 0.98rem; line-height: 1.45; }
-.ask :is(input[type="text"], input[type="email"], select, textarea) { display: block; width: 100%; min-height: 50px; margin-top: 0.5rem; padding: 0.7rem 0.9rem; border: 1px solid #56785F; border-radius: 12px; background-color: rgba(255, 255, 255, 0.85); color: var(--deep); font: inherit; font-size: 1.06rem; line-height: 1.45; }
-.ask select { appearance: none; -webkit-appearance: none; padding-right: 2.8rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B3A27' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.9rem center; background-size: 20px; }
+.ask :is(input[type="text"], input[type="email"], textarea) { display: block; width: 100%; min-height: 50px; margin-top: 0.5rem; padding: 0.7rem 0.9rem; border: 1px solid #56785F; border-radius: 12px; background-color: rgba(255, 255, 255, 0.85); color: var(--deep); font: inherit; font-size: 1.06rem; line-height: 1.45; }
 .ask textarea { min-height: 104px; resize: vertical; }
-.ask :is(input, select, textarea, button, a):focus-visible { outline: 3px solid var(--dark); outline-offset: 2px; }
+.ask :is(input, textarea, button, a):focus-visible { outline: 3px solid var(--dark); outline-offset: 2px; }
 .ask [aria-invalid] { border-color: #A3271B !important; }
 .ask-error { margin-top: 0.4rem; color: #A3271B; font-weight: 600; }
 .ask-choice { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.6rem 0; line-height: 1.45; cursor: pointer; }
@@ -543,12 +542,12 @@ a.ask-send { margin-top: 1.4rem; }
 .team-label--solo { margin-bottom: 2rem; text-align: center; }
 .team-email { margin-top: 0.6rem; }
 
-/* Footer: each page has its own logo file, its mark in the page's --dark. The lettering is cream, so it needs a mid-tone behind it */
-.footer { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 3rem; background: var(--muted); color: var(--cream-deep); font-size: 0.72rem; opacity: 0.55; }
-.amber .footer { background: #E8A22E; } /* --muted is too pale here for the cream */
-.brand { display: inline-flex; align-items: center; gap: 0.75rem; text-decoration: none; letter-spacing: 0.04em; transition: transform var(--swell), color .25s; }
-@media (hover: hover) { .brand:hover { transform: scale(1.07); color: #fff; } }
-.brand img { height: 45px; width: auto; }
+/* Footer: the link is in the middle of the window, between equal outer columns, with the name on the left and the copyright on the right */
+.footer { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: center; align-items: center; padding: 1.5rem 3rem; background: var(--dark); color: var(--cream-deep); font-size: 0.72rem; }
+.footer > :first-child { justify-self: start; }
+.footer > :last-child { justify-self: end; }
+.footer-links a { display: inline-block; padding: 0.6rem 0; color: inherit; font-size: 0.86rem; text-underline-offset: 0.2em; }
+.footer-links a:hover { color: #fff; }
 
 @media (max-width: 800px) {
   .hero { padding-top: 10rem; }
@@ -562,7 +561,8 @@ a.ask-send { margin-top: 1.4rem; }
   .section--first { padding-top: 10rem; }
   .nav { --tab-pad: min(1.25rem, 3.2vw); }
   .nav .logo, .nav nav { font-size: clamp(0.7rem, 3.6vw, 0.92rem); }
-  .footer { flex-direction: column; gap: 1.2rem; text-align: center; }
+  .footer { grid-template-columns: 1fr; gap: 1.2rem; text-align: center; }
+  .footer > :is(:first-child, :last-child) { justify-self: center; }
 }
 @media (max-width: 600px) {
   .hero, .section--first { padding-top: 7rem; }
